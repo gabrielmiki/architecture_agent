@@ -1,0 +1,3 @@
+# all-MiniLM-L12-v2 embeddings, with small-to-big retrieval
+
+We embed with all-MiniLM-L12-v2 throughout, first locally and then inside Oracle, because it is the model the course loads into Oracle (`ALL_MINILM_L12_V2`), so retrieval does not change at the same moment as the backend. The model reads only about 128 tokens, so passages are kept to about 90 words, split at sentence boundaries and prefixed with their section heading. A matching passage brings its whole section into the model's context. A stronger embedder (such as bge-small) would retrieve better. Don't switch to one without re-running the evaluation set on both, because re-embedding also changes every stage's baseline.

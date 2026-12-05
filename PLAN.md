@@ -1,0 +1,82 @@
+# Architecture Agent: plan
+
+An agent that helps me study software architecture and apply it to my projects. It is built by following the progression of the [Harness Engineering for AI Agents](../agent_harness_course/) course, in a lighter form. Its knowledge base starts with *Documenting Software Architectures: Views and Beyond* (2nd ed.) only, ingested chapter by chapter as I read it.
+
+Two goals carry equal weight: a useful agent, and learning how agents are built with the tools the course uses.
+
+- Vocabulary: [`GLOSSARY.md`](GLOSSARY.md)
+- Decisions that need their reasons kept: [`docs/adr/`](docs/adr/)
+
+## How we work
+
+- Claude writes the code in small pieces and explains each one as we go. I read, question and run it.
+- Ingestion goes **chapter by chapter, in my reading order**. A chapter enters the knowledge base only after my **review** of it.
+- Every Part has a **custom** track (built by hand), a **done-for-you** track (MemoRizz) and an **advanced** track, as the course does.
+- Each Part produces stage scripts that can be diffed against each other, plus one narrated notebook. Appbooks wait until Part 3.
+
+## Settled choices
+
+| Area | Choice |
+|---|---|
+| Repo | `harness_engineering_studies/architecture_agent/`, a private GitHub repo, separate from the course clone |
+| Sources | Read from `../architecture-theory/` through a config path. PDFs, extracted text, passages, images and databases stay out of git |
+| In git | Code, glossary, ADRs, `review/*.yaml`, and reviewed cards and concepts (paraphrased, short quotes) |
+| Python | 3.12 with `uv`, one project with dependency groups: `custom`, `memorizz`, `metaharness` |
+| Models | Sonnet 5.5 by default, Haiku 5.5 for routing (System One stand-in), Opus 5.5 for evaluation runs. Set in one config place |
+| Embeddings | all-MiniLM-L12-v2 throughout ([ADR 0002](docs/adr/0002-minilm-embeddings-with-small-to-big-retrieval.md)) |
+| Storage | SQLite with a vector extension behind a backend interface, then Oracle AI Database 26ai at Stage 6 in its own container `arch-agent-oracle-26ai`, schema `ARCH_AGENT` ([ADR 0001](docs/adr/0001-sqlite-first-oracle-at-stage-6.md)) |
+| OpenAI | A key is used in the MemoRizz tracks, so they behave as the course shows them |
+
+## Stage 0: ingestion
+
+Run with `uv run ingest <chapter> [--from-step N]`. Each step writes a file to `data/ingest/<chapter>/` that can be opened on its own.
+
+| Step | Output | What it does |
+|---|---|---|
+| 1 Extract | `01_raw.txt` | Text of every page with pypdf |
+| 2 Clean | `02_clean.txt` | Remove the browser's header and footer lines (date, title, URL, `n/73`), join words split across lines ("com- / ponent") |
+| 3 Sections | `03_sections.json` | Section tree from the numbered headings (`P.3`, `2.4.1`) |
+| 4 Figures | `04_figures.json`, `images/` | Take captions out of the text. Extract images, drop margin icons (by size and repetition), match the n-th image on a page to the n-th caption on it |
+| 5 Passages | `05_passages.jsonl` | About 90-word passages, split at sentence boundaries, prefixed with the section heading, each pointing to its section (small-to-big) |
+| 6 Structure | `06_cards.json`, `07_concepts.json`, `08_checklist.json`, `09_questions.json` | Code finds the template subsections. Claude fills viewtype and style cards and proposes concepts through a JSON schema. **Every field carries a quote that the code checks is in its section.** Only terms the book defines become concepts. Checklists and discussion questions are kept as they are. Further-reading lists are dropped |
+| 7 Review page | `review/<chapter>.md` | Section tree, counts, every card and concept with quotes and section numbers, every image beside its caption. Items changed since my last approval are flagged |
+
+- My verdicts and corrections go in `review/<chapter>.yaml`, keyed by stable IDs taken from the book (`style:2.4`, `viewtype:module`, `fig:2.2`, `concept:view`). A re-run keeps them.
+- Chapter order: **Ch 2** (to build the pipeline) → Ch 1 → Part I intro → Prologue → Ch 3–5 as I read them.
+- Image descriptions are drafted by Claude and reviewed by me only when the evaluation shows a figure is needed.
+
+## Part 1: study companion (read-only)
+
+### Custom track
+
+- [ ] **Stage 0 · Ingest**: the pipeline above, Chapter 2 first
+- [ ] **Stage 1 · Single turn**: Claude answers DSA questions without the knowledge base, then with a whole chapter in the prompt, with tokens and cost printed. The **evaluation set** starts here: about 15 questions from the Ch 1–2 discussion questions plus my own, each with the sections that answer it
+- [ ] **Stage 2 · Memory**: load approved items into SQLite with embeddings. Semantic memory: passages and cards. Episodic memory: study sessions and questions. Procedural memory: how-to notes
+- [ ] **Stage 3 · Semantic layer**: resolve a question to concepts and cards before searching; answers carry the sections they came from
+- [ ] **Stage 4 · Skills**: *explain a style*, *compare two styles or views*, *quiz me on a chapter*, each loaded in full only when chosen, with the token savings shown
+- [ ] **Stage 5 · Tools**: `search_passages`, `get_section`, `get_card`, `get_figure` (the image goes to Claude) behind an MCP server
+- [ ] **Stage 6 · Complete harness**: LangGraph `recall → decide → write`, checkpoints, semantic cache, LangSmith traces, then the switch to Oracle 26ai (OracleSaver, in-database embeddings, Oracle Agent Memory)
+
+Every stage is scored on the evaluation set against the stage before.
+
+### Done-for-you track
+
+- [ ] The same study companion on MemoRizz, using the same approved knowledge base
+
+### Advanced track
+
+- [ ] Ingestion rebuilt as a durable LangGraph workflow: `interrupt()` pauses for my chapter review and survives a crash
+- [ ] Fair-evaluation capstone: custom build vs. MemoRizz build on the same evaluation set
+
+## Part 2: acting on my repos (outline only)
+
+Reads my repos and treats code and READMEs as untrusted. Writes documentation views behind approval gates. Haiku as System One routes requests. Scheduled quiz sessions (spaced repetition). Meta-harness: the same jobs on pi, Hermes and Claude Code, with the knowledge base served over MCP. Tavily and E2B come in here if they have a real job.
+
+## Part 3: an agent that improves (outline only)
+
+A cached prompt prefix with a cost per turn, a record of every turn, skills learned from documentation work I approved, the full **scorecard**. Advanced: add *Clean Architecture* and *A Philosophy of Software Design*, flag where the books disagree, and check every quote as the deep-research harness does.
+
+## Open on purpose
+
+- Part 2 and Part 3 details are designed when Part 1 is done.
+- Chapters 3–5 are added as I read them.

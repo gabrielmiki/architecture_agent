@@ -1,0 +1,68 @@
+# Architecture Agent
+
+An agent that helps its owner study software architecture and apply it to their projects. Its knowledge comes from architecture books, and it is built by following the progression of the Harness Engineering for AI Agents course.
+
+The books' own vocabulary (view, style, element, relation…) is the agent's *content* and lives in the knowledge base. This glossary holds only the project's language.
+
+## Knowledge
+
+**Source**:
+One book in the knowledge base.
+_Avoid_: document, file
+
+**Section**:
+A numbered unit of a source, such as `2.4.1`. It is the smallest thing a citation points to.
+
+**Passage**:
+A retrievable piece of text inside one section, labelled with the path of its section.
+_Avoid_: chunk, document, fragment
+
+**Concept**:
+One entry of the agreed vocabulary, with a definition and the sections that define it.
+_Avoid_: term, keyword
+
+**Style card**:
+A structured summary of one architecture style, following the source's own template for describing styles.
+_Avoid_: style note, summary
+
+**Figure**:
+A numbered illustration of a source, held as its caption, the section it belongs to, the sections that mention it, and optionally its image and a written description.
+_Avoid_: figure stub, image, diagram
+
+**Viewtype card**:
+A structured summary of one viewtype (module, component-and-connector or allocation). Every style card belongs to exactly one viewtype card.
+_Avoid_: view card
+
+**Knowledge base**:
+Everything the agent knows from its sources: sources, sections, passages, concepts and style cards.
+_Avoid_: corpus, evidence library, KB
+
+**Review**:
+The owner's check of what was extracted from one chapter against the chapter itself. Only items the owner approved, with their corrections, enter the knowledge base.
+_Avoid_: validation, approval
+
+**Checklist**:
+The summary checklist that closes a chapter of a source, kept as rules for reviewing documentation.
+
+**Discussion question**:
+A question from the end of a chapter of a source, used to quiz the owner and to seed the scorecard.
+
+## Measurement
+
+**Evaluation set**:
+A small set of questions, each with the sections that hold its answer, used to score every stage against the one before.
+_Avoid_: test set, benchmark
+
+**Scorecard**:
+The agent's claims stated as checks with pass marks, giving a READY or BLOCKED verdict.
+
+## Build
+
+**Part**:
+A step up in what the agent can do, mirroring one part of the course.
+
+**Track**:
+One way of building the agent within a part: custom, done-for-you or advanced.
+
+**Stage**:
+One runnable step of a track that adds a single harness layer.
