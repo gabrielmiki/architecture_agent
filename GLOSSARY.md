@@ -10,6 +10,10 @@ The books' own vocabulary (view, style, element, relation…) is the agent's *co
 One book in the knowledge base.
 _Avoid_: document, file
 
+**Chapter**:
+One part of a source that is ingested and reviewed on its own, named by a short id such as `ch02`, `part1` or `prologue`. Each chapter is one PDF.
+_Avoid_: document, file
+
 **Section**:
 A numbered unit of a source, such as `2.4.1`. It is the smallest thing a citation points to.
 
