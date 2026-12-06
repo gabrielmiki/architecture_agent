@@ -21,7 +21,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def test_real_chapter_2_is_extracted_and_cleaned(tmp_path):
+def test_real_chapter_2_is_ingested(tmp_path):
     env = {**os.environ, "ARCH_AGENT_DATA": str(tmp_path)}
     ingest = Path(sys.executable).parent / "ingest"
 
@@ -46,5 +46,21 @@ def test_real_chapter_2_is_extracted_and_cleaned(tmp_path):
     clean_breaks = re.findall(r"\w+-\n\w+", clean_text)
     assert len(clean_breaks) < len(raw_breaks) / 10
 
+    sections = json.loads((folder / "03_sections.json").read_text())
+    numbers = [section["number"] for section in sections]
+    children = {number: [] for number in numbers}
+    for number in numbers[1:]:
+        children[number.rsplit(".", 1)[0]].append(number)
+
+    # 2.1-2.6 are the six styles, each with the six-subsection template;
+    # 2.7-2.9 are the checklist, the discussion questions and further reading.
+    assert children["2"] == [f"2.{n}" for n in range(1, 10)]
+    for style in range(1, 7):
+        assert children[f"2.{style}"] == [f"2.{style}.{n}" for n in range(1, 7)]
+    for section in sections:
+        assert section["text"] or children[section["number"]], section["id"]
+    assert (tmp_path / "review" / "ch02.md").exists()
+
     # Counts only: never print book text.
     print(f"\nline-end hyphens: {len(raw_breaks)} raw -> {len(clean_breaks)} left")
+    print(f"sections: {len(sections)}")

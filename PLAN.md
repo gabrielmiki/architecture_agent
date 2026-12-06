@@ -39,7 +39,7 @@ Run with `uv run ingest <chapter> [--from-step N]`. Each step writes a file to `
 | 4 Figures | `04_figures.json`, `images/` | Take captions out of the text. Extract images, drop margin icons (by size and repetition), match the n-th image on a page to the n-th caption on it |
 | 5 Passages | `05_passages.jsonl` | About 90-word passages, split at sentence boundaries, prefixed with the section heading, each pointing to its section (small-to-big) |
 | 6 Structure | `06_cards.json`, `07_concepts.json`, `08_checklist.json`, `09_questions.json` | Code finds the template subsections. Claude fills viewtype and style cards and proposes concepts through a JSON schema. **Every field carries a quote that the code checks is in its section.** Only terms the book defines become concepts. Checklists and discussion questions are kept as they are. Further-reading lists are dropped |
-| 7 Review page | `review/<chapter>.md` | Section tree, counts, every card and concept with quotes and section numbers, every image beside its caption. Items changed since my last approval are flagged |
+| Review page (after every run) | `data/review/<chapter>.md` | Rebuilt from the step files at the end of every run, whatever `--from-step` was. Section tree, counts, lines that look like headings but were kept as text, every card and concept with quotes and section numbers, every image beside its caption. Items changed since my last approval are flagged |
 
 - My verdicts and corrections go in `review/<chapter>.yaml`, keyed by stable IDs taken from the book (`style:2.4`, `viewtype:module`, `fig:2.2`, `concept:view`). A re-run keeps them.
 - Chapter order: **Ch 2** (to build the pipeline) → Ch 1 → Part I intro → Prologue → Ch 3–5 as I read them.
