@@ -30,7 +30,7 @@ A structured summary of one architecture style, following the source's own templ
 _Avoid_: style note, summary
 
 **Figure**:
-A numbered illustration of a source, held as its caption, the section it belongs to, the sections that mention it, and optionally its image and a written description.
+A numbered illustration or table of a source (`fig:2.4`, `table:2.1`), held as its caption, the section it belongs to, the sections that mention it, and optionally its image and a written description.
 _Avoid_: figure stub, image, diagram
 
 **Viewtype card**:

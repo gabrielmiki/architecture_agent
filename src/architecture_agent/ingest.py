@@ -7,13 +7,17 @@ inspected on its own.
 import argparse
 import json
 import re
+import shutil
 from pathlib import Path
 from typing import Callable, NamedTuple
 
 from pypdf import PdfReader
 
 from architecture_agent import config
+from architecture_agent import step_files
+from architecture_agent.browser_lines import is_browser_line
 from architecture_agent.catalogue import ChapterError, chapter_number, chapter_pdf
+from architecture_agent.figures import FigureError, extract_figures
 from architecture_agent.model import Page
 from architecture_agent.review_page import write_review_page
 from architecture_agent.sections import build_sections
@@ -28,14 +32,6 @@ def extract_raw(chapter: str) -> list[Page]:
     ]
 
 
-# The browser printed a header and a footer on every page, e.g.
-#   "12/1/26, 10:55 AM 2. A Tour of Some Module Styles | Documenting ..."
-#   "https://learning.oreilly.com/library/view/.../ch02.html 6/73"
-BROWSER_LINE = re.compile(
-    r"^\d{1,2}/\d{1,2}/\d{2}, \d{1,2}:\d{2} [AP]M "  # header: date, time, title
-    r"|^https?://\S+ \d+/\d+$"  # footer: url, page n/total
-)
-
 # A word broken at the end of a line: "decompo-\nsition".
 SPLIT_WORD = re.compile(r"(\w+)-\n(\w+)")
 
@@ -45,7 +41,7 @@ HYPHENATED_WORD = re.compile(r"\w+-\w+")
 
 def drop_browser_lines(text: str) -> str:
     lines = text.splitlines()
-    return "\n".join(line for line in lines if not BROWSER_LINE.match(line))
+    return "\n".join(line for line in lines if not is_browser_line(line))
 
 
 def clean(raw: list[Page]) -> list[Page]:
@@ -69,33 +65,63 @@ def clean(raw: list[Page]) -> list[Page]:
     ]
 
 
-def write_step(folder: Path, name: str, content: list) -> None:
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / name).write_text(json.dumps(content, indent=2, ensure_ascii=False))
+def write_output(folder: Path, name: str, content) -> None:
+    """Write one step output: JSON for data, raw bytes for images."""
+    path = folder / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if isinstance(content, bytes):
+        path.write_bytes(content)
+    else:
+        path.write_text(json.dumps(content, indent=2, ensure_ascii=False))
 
 
-def read_step(folder: Path, name: str) -> list:
+def read_output(folder: Path, name: str) -> list:
     path = folder / name
     if not path.exists():
         raise SystemExit(f"{path} is missing: run an earlier step first")
     return json.loads(path.read_text())
 
 
+def figures_outputs(chapter: str, outputs: dict) -> dict:
+    """Step 4's files: the figures, the sections without their captions,
+    and one image file per picture found."""
+    step = extract_figures(chapter_pdf(chapter), outputs[step_files.SECTIONS])
+    return {
+        step_files.FIGURES: step.figures,
+        step_files.SECTIONS_WITHOUT_CAPTIONS: step.sections,
+        **step.images,
+    }
+
+
 class Step(NamedTuple):
-    file: str  # what the step writes under data/ingest/<chapter>/
-    run: Callable  # (chapter id, previous step's output) -> this step's output
+    json_files: tuple[str, ...]  # the JSON files it writes, read back by later runs
+    run: Callable  # (chapter id, outputs so far) -> {file name: content}
+    writes_images: bool = False  # also writes image files under images/
 
 
-SECTIONS_FILE = "03_sections.json"
-
-# In order. Every step receives the chapter id and the output of the step
-# before it (None for step 1).
+# In order. Every step receives the chapter id and the outputs of all the
+# steps before it, keyed by file name.
 STEPS = [
-    Step("01_raw.json", lambda chapter, _: extract_raw(chapter)),
-    Step("02_clean.json", lambda _, raw: clean(raw)),
     Step(
-        SECTIONS_FILE,
-        lambda chapter, pages: build_sections(chapter_number(chapter), pages),
+        (step_files.RAW,),
+        lambda chapter, outputs: {step_files.RAW: extract_raw(chapter)},
+    ),
+    Step(
+        (step_files.CLEAN,),
+        lambda chapter, outputs: {step_files.CLEAN: clean(outputs[step_files.RAW])},
+    ),
+    Step(
+        (step_files.SECTIONS,),
+        lambda chapter, outputs: {
+            step_files.SECTIONS: build_sections(
+                chapter_number(chapter), outputs[step_files.CLEAN]
+            )
+        },
+    ),
+    Step(
+        (step_files.FIGURES, step_files.SECTIONS_WITHOUT_CAPTIONS),
+        figures_outputs,
+        writes_images=True,
     ),
 ]
 
@@ -113,22 +139,26 @@ def main() -> None:
     args = parser.parse_args()
     folder = config.data_path() / "ingest" / args.chapter
 
-    # Starting later than step 1 means picking up the file the previous
-    # step wrote last time.
-    if args.from_step == 1:
-        output = None
-    else:
-        output = read_step(folder, STEPS[args.from_step - 2].file)
+    # Steps before --from-step are not run again: their files are read back.
+    outputs: dict = {}
+    for step in STEPS[: args.from_step - 1]:
+        for name in step.json_files:
+            outputs[name] = read_output(folder, name)
 
     for step in STEPS[args.from_step - 1 :]:
+        if step.writes_images:
+            # Images are never read back, so old ones would linger next to
+            # the new ones: start from an empty folder.
+            shutil.rmtree(folder / step_files.IMAGES, ignore_errors=True)
         try:
-            output = step.run(args.chapter, output)
-        except ChapterError as error:
+            produced = step.run(args.chapter, outputs)
+        except (ChapterError, FigureError) as error:
             raise SystemExit(f"ingest: {error}")
-        write_step(folder, step.file, output)
+        for name, content in produced.items():
+            write_output(folder, name, content)
+        outputs.update(produced)
 
-    sections = read_step(folder, SECTIONS_FILE)
-    review = write_review_page(args.chapter, sections, config.data_path() / "review")
+    review = write_review_page(args.chapter, outputs, config.data_path() / "review")
 
     print(f"{args.chapter}: steps {args.from_step}-{len(STEPS)} done -> {folder}")
     print(f"review page -> {review}")

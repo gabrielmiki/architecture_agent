@@ -61,6 +61,21 @@ def test_real_chapter_2_is_ingested(tmp_path):
         assert section["text"] or children[section["number"]], section["id"]
     assert (tmp_path / "review" / "ch02.md").exists()
 
+    # 46 figures and the 6 per-style summary tables, each with its picture
+    # and its home section. The chapter-opening picture has no caption.
+    figures = json.loads((folder / "04_figures.json").read_text())
+    assert [f["id"] for f in figures if f["id"].startswith("fig:")] == [
+        f"fig:2.{n}" for n in range(1, 47)
+    ]
+    assert sorted(f["id"] for f in figures if f["id"].startswith("table:")) == [
+        f"table:2.{n}" for n in range(1, 7)
+    ]
+    for figure in figures:
+        assert figure["image"] and (folder / figure["image"]).exists(), figure["id"]
+        assert figure["section_id"], figure["id"]
+    assert len(list((folder / "images").iterdir())) == len(figures)
+
     # Counts only: never print book text.
     print(f"\nline-end hyphens: {len(raw_breaks)} raw -> {len(clean_breaks)} left")
     print(f"sections: {len(sections)}")
+    print(f"figures: {len(figures)}, mentioned: {sum(bool(f['mentioned_in']) for f in figures)}")

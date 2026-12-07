@@ -64,7 +64,7 @@ def test_unknown_chapter_gives_a_clear_error(run_ingest):
 
 
 def test_from_step_must_be_an_existing_step(run_ingest):
-    result = run_ingest("ch02", "--from-step", "4")
+    result = run_ingest("ch02", "--from-step", "5")
 
     assert result.returncode != 0
     assert "invalid choice" in result.stderr
