@@ -28,7 +28,13 @@ def test_sections_follow_the_fixture_numbering(workspace, run_ingest):
         ("section:2.2", "Pond Style", "section:2"),
         ("section:2.3", "Summary Checklist", "section:2"),
         ("section:2.4", "Discussion Questions", "section:2"),
-        # 2.5 For Further Reading is dropped.
+        ("section:2.5", "Garden Views", "section:2"),
+        ("section:2.5.1", "Overview", "section:2.5"),
+        ("section:2.5.2", "Elements, Relations, and Properties of Garden Views", "section:2.5"),
+        ("section:2.5.3", "What Garden Views Are For", "section:2.5"),
+        ("section:2.5.4", "Notations for Garden Views", "section:2.5"),
+        ("section:2.5.5", "Relation to Other Views", "section:2.5"),
+        # 2.6 For Further Reading is dropped.
     ]
     for section in read_sections(workspace):
         assert section["id"] == f"section:{section['number']}"
@@ -63,7 +69,7 @@ def test_review_page_shows_the_section_tree_and_counts(workspace, run_ingest):
 
     page = (workspace["data"] / "review" / "ch02.md").read_text()
     lines = page.splitlines()
-    assert "- Sections: 11" in lines
+    assert "- Sections: 17" in lines
     assert "- 2 A Made-Up Chapter (21 words)" in lines
     assert "  - 2.1 Hedge Style (0 words)" in lines
     assert "    - 2.1.1 Overview (7 words)" in lines

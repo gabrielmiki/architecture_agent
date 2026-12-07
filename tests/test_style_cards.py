@@ -71,10 +71,11 @@ def test_the_run_prints_the_cost_of_its_model_calls(run_ingest):
     result = run_ingest("ch02")
 
     assert result.returncode == 0, result.stderr
-    # One call, scripted at 1200 input and 300 output tokens. At Sonnet
-    # 5.5's $2 and $10 per million: 0.0024 + 0.0030.
+    # Three calls: the concepts (3000 in, 400 out), the viewtype card (800,
+    # 200) and the style card (1200, 300). At Sonnet 5.5's $2 and $10 per
+    # million: 5000 input tokens cost 0.0100, 900 output tokens 0.0090.
     assert (
-        "model calls: 1, $0.0054 (1200 input tokens, 300 output tokens)"
+        "model calls: 3, $0.0190 (5000 input tokens, 900 output tokens)"
         in result.stdout.splitlines()
     )
 
@@ -99,7 +100,7 @@ def test_review_page_shows_cards_with_quotes_and_highlights_failed_checks(
     lines = (workspace["data"] / "review" / "ch02.md").read_text().splitlines()
     assert "- Style cards: 1 (1 failed quote check)" in lines
     start = lines.index("## Style cards")
-    cards = lines[start:]
+    cards = lines[start : lines.index("## Concepts")]
     assert "### style:2.1 Hedge Style (viewtype:module)" in cards
     # Each field: its name and text, then its quote and where it comes from.
     purpose = cards.index("**Purpose**: Keeping goats out.")

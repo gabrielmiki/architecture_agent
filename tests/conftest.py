@@ -61,6 +61,14 @@ ICON = Picture(30, 30, "grey")
 # 2.1.4 ends in "self-/explaining", which the cleaner joins to
 # "selfexplaining": a quote that writes the hyphen must still pass.
 
+# 2.5 Garden Views follows the template of a viewtype (overview; elements,
+# relations, and properties; what it is for; notations; relation to other
+# views). In the book a viewtype is a whole chapter (Ch 1 is the module
+# viewtype); Chapter 2 has none, so the fixture puts a small one here.
+#
+# Two sentences define a term: "A hedge is ..." (2.1.1) and "A bed is ..."
+# (2.5.2). They are the fixture's concepts.
+#
 # The headings copy the book's numbering, including the six-subsection
 # template of a style. Two lines only look like headings:
 #   "2.2 shows ..."  a figure reference wrapped onto a new line (lower case)
@@ -142,7 +150,19 @@ PAGES = [
         "2. How many bushes were planted in",
         "2010. Count them twice.",
         "3. Draw the garden from above.",
-        "2.5 For Further Reading",
+        "2.5 Garden Views",
+        "2.5.1 Overview",
+        "A garden view shows the garden from one side.",
+        "2.5.2 Elements, Relations, and Properties of Garden Views",
+        "A bed is a patch of soil set apart for planting.",
+        "Beds are joined by paths.",
+        "2.5.3 What Garden Views Are For",
+        "Garden views help the gardener plan the seasons.",
+        "2.5.4 Notations for Garden Views",
+        "Draw each bed as a brown box.",
+        "2.5.5 Relation to Other Views",
+        "A garden view and a hedge view can share one sheet.",
+        "2.6 For Further Reading",
         "An invented gardener wrote about hedges (Gardener 1999).",
     ],
 ]
@@ -168,15 +188,34 @@ def write_picture(pdf: FPDF, picture: Picture) -> None:
     pdf.image(image, w=picture.width / 3)  # width on the page, in mm
 
 
-def write_fixture_pdf(path: Path) -> None:
-    """Write PAGES to a PDF, with the browser header and footer and the
+# A second, smaller chapter, so concepts can be merged across chapters. It
+# defines "hedgerow", which Chapter 2's concepts list as a synonym of
+# "hedge", and "lawn", which is new.
+CH01_HEADER = "12/1/26, 10:56 AM 1. Another Made-Up Chapter | An Invented Book"
+CH01_FOOTER = "https://example.com/library/view/invented-book/ch01.html {page}/1"
+CH01_PAGES = [
+    [
+        "1. Another Made-Up Chapter",
+        "This chapter is invented too.",
+        "1.1 Hedgerows",
+        "A hedgerow is a hedge along the edge of a field.",
+        "1.2 Lawns",
+        "A lawn is a patch of short grass.",
+    ],
+]
+
+
+def write_fixture_pdf(
+    path: Path, pages: list = PAGES, header: str = HEADER, footer: str = FOOTER
+) -> None:
+    """Write the pages to a PDF, with the browser header and footer and the
     margin icon on every page."""
     pdf = FPDF()
     pdf.core_fonts_encoding = "cp1252"  # has the book's bullet, "\u2022"
     pdf.set_font("Helvetica", size=11)
-    for number, items in enumerate(PAGES, start=1):
+    for number, items in enumerate(pages, start=1):
         pdf.add_page()
-        write_line(pdf, HEADER)
+        write_line(pdf, header)
         write_picture(pdf, ICON)
         for item in items:
             if isinstance(item, Caption):
@@ -185,7 +224,7 @@ def write_fixture_pdf(path: Path) -> None:
                 write_picture(pdf, item)
             else:
                 write_line(pdf, item)
-        write_line(pdf, FOOTER.format(page=number))
+        write_line(pdf, footer.format(page=number))
     pdf.output(str(path))
 
 
@@ -213,10 +252,84 @@ HEDGE_CARD = {
     ),
 }
 
+# The viewtype card of 2.5 Garden Views. Every quote is in its section.
+GARDEN_VIEWTYPE_CARD = {
+    "elements": field("Beds.", "A bed is a patch of soil", "2.5.2"),
+    "relations": field("Paths join beds.", "Beds are joined by paths.", "2.5.2"),
+    "properties": field("None are named.", "set apart for planting", "2.5.2"),
+    "purpose": field(
+        "Planning.", "Garden views help the gardener plan the seasons.", "2.5.3"
+    ),
+    "notations": field("Brown boxes.", "Draw each bed as a brown box.", "2.5.4"),
+    "relation_to_other_views": field(
+        "Shares a sheet with hedge views.",
+        "A garden view and a hedge view can share one sheet.",
+        "2.5.5",
+    ),
+}
+
+def concept(name, synonyms, text, quote, number, sections) -> dict:
+    return {
+        "name": name,
+        "synonyms": synonyms,
+        "definition": field(text, quote, number),
+        "sections": [f"section:{n}" for n in sections],
+    }
+
+
+# The concepts the model proposes for Chapter 2:
+#   hedge     defined in 2.1.1
+#   hedgerow  the same term under another name: merged into "hedge"
+#   bed       defined in 2.5.2
+#   pond      its quote is invented: kept, and its check fails
+#   wall      2.1.3 does not define it, and its quote does not even name it:
+#             a definition names what it defines, so it is dropped
+CH02_CONCEPTS = {
+    "concepts": [
+        concept("hedge", [], "A row of bushes.", "A hedge is a row of bushes.", "2.1.1", ["2.1.1", "2.1.3"]),
+        concept(
+            "hedgerow", ["hedge"], "Bushes in a row.", "A hedge is a row of bushes.", "2.1.1", ["2.1.1", "2.1.5"]
+        ),
+        concept(
+            "bed",
+            ["garden bed"],
+            "Soil kept for planting.",
+            "A bed is a patch of soil set apart for planting.",
+            "2.5.2",
+            ["2.5.2"],
+        ),
+        concept("pond", [], "Water in the garden.", "A pond is a hole full of water.", "2.2", ["2.2"]),
+        concept("wall", [], "What keeps goats out.", "A hedge keeps the goats out.", "2.1.3", ["2.1.3"]),
+    ]
+}
+
+# The concepts the model proposes for Chapter 1. "hedgerow" is Chapter 2's
+# "hedge" under another name.
+CH01_CONCEPTS = {
+    "concepts": [
+        concept(
+            "hedgerow",
+            ["hedgerows"],
+            "A hedge by a field.",
+            "A hedgerow is a hedge along the edge of a field.",
+            "1.1",
+            ["1.1"],
+        ),
+        concept("lawn", [], "Short grass.", "A lawn is a patch of short grass.", "1.2", ["1.2"]),
+    ]
+}
+
 # Replies keyed by the task ingestion names when it asks; each one says
 # what tokens it pretends to have used, so its cost is known.
 SCRIPT = {
     "style:2.1": {"output": HEDGE_CARD, "input_tokens": 1200, "output_tokens": 300},
+    "viewtype:module": {
+        "output": GARDEN_VIEWTYPE_CARD,
+        "input_tokens": 800,
+        "output_tokens": 200,
+    },
+    "concepts:ch02": {"output": CH02_CONCEPTS, "input_tokens": 3000, "output_tokens": 400},
+    "concepts:ch01": {"output": CH01_CONCEPTS, "input_tokens": 500, "output_tokens": 100},
 }
 
 
@@ -227,6 +340,12 @@ def workspace(tmp_path: Path) -> dict[str, Path]:
     sources = tmp_path / "sources"
     sources.mkdir()
     write_fixture_pdf(sources / "2. A Made-Up Chapter _ An Invented Book.pdf")
+    write_fixture_pdf(
+        sources / "1. Another Made-Up Chapter _ An Invented Book.pdf",
+        CH01_PAGES,
+        CH01_HEADER,
+        CH01_FOOTER,
+    )
     script = tmp_path / "script.json"
     script.write_text(json.dumps(SCRIPT))
     return {"sources": sources, "data": tmp_path / "data", "script": script}

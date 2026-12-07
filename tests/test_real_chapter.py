@@ -1,4 +1,4 @@
-"""Local-only check: ingest the real Chapter 2.
+"""Local-only checks: ingest the real Chapters 1 and 2.
 
 Runs only where the books exist (the owner's machine) and is skipped elsewhere.
 It asserts structure, never book text, so nothing from the book enters git.
@@ -16,6 +16,7 @@ import pytest
 
 from architecture_agent.config import sources_path
 from architecture_agent.style_cards import CARD_FIELDS
+from architecture_agent.viewtype_cards import VIEWTYPE_FIELDS
 from conftest import without_credentials
 
 pytestmark = pytest.mark.skipif(
@@ -35,19 +36,54 @@ ANY_STYLE = {
 }
 
 
-def test_real_chapter_2_is_ingested(tmp_path):
+# The same for the viewtype card.
+ANY_VIEWTYPE = {
+    "output": {
+        name: {"text": "Made up.", "quote": "Made up.", "section_id": "section:0"}
+        for name in VIEWTYPE_FIELDS
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+}
+
+NO_CONCEPTS = {"output": {"concepts": []}, "input_tokens": 0, "output_tokens": 0}
+
+
+def ingest_real(tmp_path: Path, chapter: str) -> subprocess.CompletedProcess:
     script = tmp_path / "script.json"
-    script.write_text(json.dumps({"*": ANY_STYLE}))
+    script.write_text(
+        json.dumps(
+            {
+                "*": ANY_STYLE,
+                "viewtype:module": ANY_VIEWTYPE,
+                f"concepts:{chapter}": NO_CONCEPTS,
+            }
+        )
+    )
     env = {
         **without_credentials(os.environ),
         "ARCH_AGENT_DATA": str(tmp_path),
         "ARCH_AGENT_SCRIPT": str(script),
     }
     ingest = Path(sys.executable).parent / "ingest"
+    return subprocess.run([str(ingest), chapter], env=env, capture_output=True, text=True)
 
-    result = subprocess.run(
-        [str(ingest), "ch02"], env=env, capture_output=True, text=True
-    )
+
+def test_real_chapter_1_has_the_module_viewtype_card(tmp_path):
+    result = ingest_real(tmp_path, "ch01")
+
+    assert result.returncode == 0, result.stderr
+    folder = tmp_path / "ingest" / "ch01"
+    # The whole chapter is the viewtype: 1.1-1.5 follow its template.
+    cards = json.loads((folder / "08_checked_viewtype_cards.json").read_text())
+    assert [(c["id"], c["section_id"]) for c in cards] == [("viewtype:module", "section:1")]
+    assert json.loads((folder / "08_checked_cards.json").read_text()) == []
+    # The concepts and the viewtype card.
+    assert "model calls: 2," in result.stdout
+
+
+def test_real_chapter_2_is_ingested(tmp_path):
+    result = ingest_real(tmp_path, "ch02")
 
     assert result.returncode == 0, result.stderr
     folder = tmp_path / "ingest" / "ch02"
@@ -124,11 +160,14 @@ def test_real_chapter_2_is_ingested(tmp_path):
             assert labelled not in passage["text"], passage["id"]
 
     # Six styles, 2.6 Data Model included, though its titles break the
-    # pattern of the others. One model call each.
+    # pattern of the others.
     cards = json.loads((folder / "08_checked_cards.json").read_text())
     assert [c["id"] for c in cards] == [f"style:2.{n}" for n in range(1, 7)]
     assert {c["viewtype_id"] for c in cards} == {"viewtype:module"}
-    assert "model calls: 6," in result.stdout
+    # Chapter 2 has no viewtype section of its own.
+    assert json.loads((folder / "08_checked_viewtype_cards.json").read_text()) == []
+    # The concepts, then one call per style.
+    assert "model calls: 7," in result.stdout
 
     # Counts only: never print book text.
     print(f"\nline-end hyphens: {len(raw_breaks)} raw -> {len(clean_breaks)} left")

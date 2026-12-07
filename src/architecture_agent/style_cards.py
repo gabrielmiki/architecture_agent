@@ -35,9 +35,9 @@ CARD_FIELDS = {
 }
 
 
-def card_schema(section_ids: list[str] | None = None) -> dict:
-    """The JSON schema of a card's fields. With `section_ids`, a field may
-    only cite one of those sections."""
+def card_schema(fields: dict[str, str], section_ids: list[str] | None = None) -> dict:
+    """The JSON schema of a card with these fields. With `section_ids`, a
+    field may only cite one of those sections. Viewtype cards use it too."""
     section_id: dict = {"type": "string"}
     if section_ids:
         section_id["enum"] = section_ids
@@ -53,13 +53,25 @@ def card_schema(section_ids: list[str] | None = None) -> dict:
     }
     return {
         "type": "object",
-        "properties": {name: field for name in CARD_FIELDS},
-        "required": list(CARD_FIELDS),
+        "properties": {name: field for name in fields},
+        "required": list(fields),
         "additionalProperties": False,
     }
 
 
-CARD_SCHEMA = card_schema()
+CARD_SCHEMA = card_schema(CARD_FIELDS)
+
+# How to fill a field: the same for style and viewtype cards.
+FIELD_RULES = """\
+For each field:
+- text: one to three sentences in your own words. Do not copy the book.
+- quote: a short passage, at most 25 words, copied exactly from one section, \
+that supports the text. Copy it character for character; never fix or \
+shorten words inside it.
+- section_id: the id of the section the quote comes from.
+
+If the sections say nothing for a field, say so in the text and quote the \
+sentence that comes closest."""
 
 SYSTEM = """\
 You summarise one architecture style from a book on documenting software \
@@ -70,15 +82,7 @@ Fill every field of the card:
 
 {fields}
 
-For each field:
-- text: one to three sentences in your own words. Do not copy the book.
-- quote: a short passage, at most 25 words, copied exactly from one section, \
-that supports the text. Copy it character for character; never fix or \
-shorten words inside it.
-- section_id: the id of the section the quote comes from.
-
-If the sections say nothing for a field, say so in the text and quote the \
-sentence that comes closest."""
+""" + FIELD_RULES
 
 
 def template_children(section: Section, sections: list[Section]) -> list[Section] | None:
@@ -128,7 +132,7 @@ def build_style_cards(
                 task=card_id,
                 system=system,
                 prompt=style_prompt(style, children),
-                schema=card_schema([child["id"] for child in children]),
+                schema=card_schema(CARD_FIELDS, [child["id"] for child in children]),
             )
         )
         cards.append(

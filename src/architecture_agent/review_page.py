@@ -8,12 +8,16 @@ from pathlib import Path
 
 from architecture_agent import step_files
 from architecture_agent.model import (
+    CardField,
     Checklist,
+    Concept,
     DiscussionQuestion,
     Figure,
     Passage,
+    ProposedConcept,
     Section,
     StyleCard,
+    ViewtypeCard,
 )
 from architecture_agent.passages import WORD_LIMIT, word_count
 from architecture_agent.sections import heading_lookalikes
@@ -85,20 +89,46 @@ def passage_lines(sections: list[Section], passages: list[Passage]) -> list[str]
     return lines
 
 
-def card_block(card: StyleCard) -> list[str]:
-    """One card: heading, then each field's text, quote and source section.
-    A field whose quote failed its check gets a warning line."""
-    lines = [f"### {card['id']} {card['name']} ({card['viewtype_id']})", ""]
-    for name, field in card["fields"].items():
-        where = book_number(field["section_id"])
-        label = name.replace("_", " ").capitalize()  # "relation_to_other_styles"
-        lines += [f"**{label}**: {field['text']}", "", f"> {field['quote']} ({where})", ""]
-        if field["check"] == "failed":
-            lines += [f"**⚠ Quote not found in {where}.**", ""]
+def field_lines(label: str, field: CardField) -> list[str]:
+    """A field's text, its quote and source section, and a warning line if
+    the quote failed its check."""
+    where = book_number(field["section_id"])
+    lines = [f"**{label}**: {field['text']}", "", f"> {field['quote']} ({where})", ""]
+    if field["check"] == "failed":
+        lines += [f"**⚠ Quote not found in {where}.**", ""]
     return lines
 
 
-def failed_checks(cards: list[StyleCard]) -> int:
+def card_block(heading: str, fields: dict[str, CardField]) -> list[str]:
+    """One card: its heading, then each field."""
+    lines = [f"### {heading}", ""]
+    for name, field in fields.items():
+        label = name.replace("_", " ").capitalize()  # "relation_to_other_styles"
+        lines += field_lines(label, field)
+    return lines
+
+
+def concept_block(concept: Concept) -> list[str]:
+    """One concept: synonyms, definition with its quote, the sections about it."""
+    synonyms = ", ".join(concept["synonyms"]) or "none"
+    sections = ", ".join(book_number(id) for id in concept["sections"])
+    return [
+        f"### {concept['id']}",
+        "",
+        f"Synonyms: {synonyms}",
+        "",
+        *field_lines("Definition", concept["definition"]),
+        f"Sections: {sections}",
+        "",
+    ]
+
+
+def dropped_line(proposed: ProposedConcept) -> str:
+    where = book_number(proposed["definition"]["section_id"])
+    return f'- {proposed["name"]}: "{proposed["definition"]["quote"]}" ({where})'
+
+
+def failed_checks(cards: list[StyleCard] | list[ViewtypeCard]) -> int:
     return sum(
         field["check"] == "failed" for card in cards for field in card["fields"].values()
     )
@@ -112,10 +142,14 @@ def render(
     questions: list[DiscussionQuestion],
     passages: list[Passage],
     cards: list[StyleCard],
+    viewtype_cards: list[ViewtypeCard],
+    concepts: list[Concept],
+    dropped_concepts: list[ProposedConcept],
 ) -> str:
     total_words = sum(word_count(section["text"]) for section in sections)
     unmatched = [figure for figure in figures if not figure["image"]]
     too_long = [p for p in passages if word_count(p["text"]) > WORD_LIMIT]
+    failed_concepts = sum(c["definition"]["check"] == "failed" for c in concepts)
     lines = [
         f"# Review: {chapter}",
         "",
@@ -127,7 +161,11 @@ def render(
         f"- Checklist entries: {sum(len(c['entries']) for c in checklists)}",
         f"- Discussion questions: {len(questions)}",
         f"- Passages: {len(passages)} ({len(too_long)} over {WORD_LIMIT} words)",
+        f"- Viewtype cards: {len(viewtype_cards)}"
+        f" ({failed_checks(viewtype_cards)} failed quote check)",
         f"- Style cards: {len(cards)} ({failed_checks(cards)} failed quote check)",
+        f"- Concepts: {len(concepts)} ({failed_concepts} failed quote check,"
+        f" {len(dropped_concepts)} dropped)",
         "",
         "## Section tree",
         "",
@@ -181,12 +219,41 @@ def render(
         "",
         *(f"- {p['id']} ({word_count(p['text'])} words)" for p in too_long),
         "",
+        "## Viewtype cards",
+        "",
+        "Check each card against its sections. A quote marked ⚠ was not found",
+        "in the section it cites: the model may have invented or changed it.",
+        "",
+        *(
+            line
+            for card in viewtype_cards
+            for line in card_block(f"{card['id']} {card['name']}", card["fields"])
+        ),
         "## Style cards",
         "",
         "Check each card against its sections. A quote marked ⚠ was not found",
         "in the section it cites: the model may have invented or changed it.",
         "",
-        *(line for card in cards for line in card_block(card)),
+        *(
+            line
+            for card in cards
+            for line in card_block(
+                f"{card['id']} {card['name']} ({card['viewtype_id']})", card["fields"]
+            )
+        ),
+        "## Concepts",
+        "",
+        "Only terms the chapter defines. Concepts that share a name were merged,",
+        "within the chapter and with the concepts of chapters already ingested.",
+        "",
+        *(line for concept in concepts for line in concept_block(concept)),
+        "## Concepts dropped",
+        "",
+        "Proposed by the model, but the quote does not name the term, so it",
+        "cannot be its definition.",
+        "",
+        *(dropped_line(proposed) for proposed in dropped_concepts),
+        "",
         "## Figures",
         "",
         *(line for figure in figures for line in figure_block(chapter, figure)),
@@ -207,6 +274,9 @@ def write_review_page(chapter: str, outputs: dict, review_folder: Path) -> Path:
         outputs[step_files.QUESTIONS],
         outputs[step_files.PASSAGES],
         outputs[step_files.CHECKED_CARDS],
+        outputs[step_files.CHECKED_VIEWTYPE_CARDS],
+        outputs[step_files.CHECKED_CONCEPTS],
+        outputs[step_files.DROPPED_CONCEPTS],
     )
     path.write_text(page)
     return path

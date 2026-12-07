@@ -6,8 +6,12 @@ page can show what the model wrote next to the failed check.
 """
 
 import re
+from typing import TypeVar
 
-from architecture_agent.model import CardField, Section, StyleCard
+from architecture_agent.model import CardField, Concept, Section, StyleCard, ViewtypeCard
+
+# Style cards and viewtype cards: both hold their fields the same way.
+Card = TypeVar("Card", StyleCard, ViewtypeCard)
 
 # A hyphen between two letters, maybe followed by a line break: "self-
 # explaining", "well-known". The cleaner (step 2) joins words split at a
@@ -29,7 +33,7 @@ def quote_found(field: CardField, texts: dict[str, str]) -> bool:
     return normalise(field["quote"]) in normalise(section_text)
 
 
-def check_cards(cards: list[StyleCard], sections: list[Section]) -> list[StyleCard]:
+def check_cards(cards: list[Card], sections: list[Section]) -> list[Card]:
     """The cards again, with each field's check marked "passed" or "failed"."""
     texts = {section["id"]: section["text"] for section in sections}
     return [
@@ -44,4 +48,19 @@ def check_cards(cards: list[StyleCard], sections: list[Section]) -> list[StyleCa
             },
         }
         for card in cards
+    ]
+
+
+def check_concepts(concepts: list[Concept], sections: list[Section]) -> list[Concept]:
+    """The concepts again, with each definition's check marked like a card field's."""
+    texts = {section["id"]: section["text"] for section in sections}
+    return [
+        {
+            **concept,
+            "definition": {
+                **concept["definition"],
+                "check": "passed" if quote_found(concept["definition"], texts) else "failed",
+            },
+        }
+        for concept in concepts
     ]

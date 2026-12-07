@@ -22,14 +22,16 @@ from architecture_agent.chapter_end import (
     extract_checklist,
     extract_questions,
 )
+from architecture_agent.concepts import build_concepts
 from architecture_agent.figures import FigureError, extract_figures
 from architecture_agent.gateway import GatewayError, ModelGateway, gateway_from_environment
-from architecture_agent.model import Page
+from architecture_agent.model import Concept, Page
 from architecture_agent.passages import build_passages
-from architecture_agent.quote_check import check_cards
+from architecture_agent.quote_check import check_cards, check_concepts
 from architecture_agent.review_page import write_review_page
 from architecture_agent.sections import build_sections
 from architecture_agent.style_cards import build_style_cards
+from architecture_agent.viewtype_cards import build_viewtype_cards
 
 
 def extract_raw(chapter: str) -> list[Page]:
@@ -102,6 +104,39 @@ def figures_outputs(chapter: str, outputs: dict, gateway: ModelGateway) -> dict:
     }
 
 
+def other_chapters_concepts(chapter: str) -> list[Concept]:
+    """The concepts of every other chapter already ingested, in chapter-id order."""
+    known = []
+    for path in sorted((config.data_path() / "ingest").glob(f"*/{step_files.CONCEPTS}")):
+        if path.parent.name != chapter:
+            known += json.loads(path.read_text())
+    return known
+
+
+def structure_outputs(chapter: str, outputs: dict, gateway: ModelGateway) -> dict:
+    """Step 7's files: what the model writes about the chapter."""
+    sections = outputs[step_files.SECTIONS_WITHOUT_CAPTIONS]
+    concepts = build_concepts(chapter, sections, other_chapters_concepts(chapter), gateway)
+    return {
+        step_files.VIEWTYPE_CARDS: build_viewtype_cards(chapter, sections, gateway),
+        step_files.CARDS: build_style_cards(chapter, sections, gateway),
+        step_files.CONCEPTS: concepts.concepts,
+        step_files.DROPPED_CONCEPTS: concepts.dropped,
+    }
+
+
+def quote_check_outputs(chapter: str, outputs: dict, gateway: ModelGateway) -> dict:
+    """Step 8's files: step 7's items, each quote marked passed or failed."""
+    sections = outputs[step_files.SECTIONS_WITHOUT_CAPTIONS]
+    return {
+        step_files.CHECKED_VIEWTYPE_CARDS: check_cards(
+            outputs[step_files.VIEWTYPE_CARDS], sections
+        ),
+        step_files.CHECKED_CARDS: check_cards(outputs[step_files.CARDS], sections),
+        step_files.CHECKED_CONCEPTS: check_concepts(outputs[step_files.CONCEPTS], sections),
+    }
+
+
 class Step(NamedTuple):
     json_files: tuple[str, ...]  # the JSON files it writes, read back by later runs
     run: Callable  # (chapter id, outputs so far, gateway) -> {file name: content}
@@ -153,20 +188,21 @@ STEPS = [
         },
     ),
     Step(
-        (step_files.CARDS,),
-        lambda chapter, outputs, gateway: {
-            step_files.CARDS: build_style_cards(
-                chapter, outputs[step_files.SECTIONS_WITHOUT_CAPTIONS], gateway
-            )
-        },
+        (
+            step_files.VIEWTYPE_CARDS,
+            step_files.CARDS,
+            step_files.CONCEPTS,
+            step_files.DROPPED_CONCEPTS,
+        ),
+        structure_outputs,
     ),
     Step(
-        (step_files.CHECKED_CARDS,),
-        lambda chapter, outputs, gateway: {
-            step_files.CHECKED_CARDS: check_cards(
-                outputs[step_files.CARDS], outputs[step_files.SECTIONS_WITHOUT_CAPTIONS]
-            )
-        },
+        (
+            step_files.CHECKED_VIEWTYPE_CARDS,
+            step_files.CHECKED_CARDS,
+            step_files.CHECKED_CONCEPTS,
+        ),
+        quote_check_outputs,
     ),
 ]
 

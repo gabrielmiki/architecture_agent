@@ -1,5 +1,6 @@
 """The shapes of the data the ingestion steps pass along and write to disk."""
 
+import re
 from typing import Literal, NotRequired, TypedDict
 
 
@@ -64,3 +65,28 @@ class StyleCard(TypedDict):
     viewtype_id: str  # "viewtype:module"
     section_id: str  # the style's own section
     fields: dict[str, CardField]  # keyed by CARD_FIELDS, in that order
+
+
+class ViewtypeCard(TypedDict):
+    id: str  # "viewtype:module"
+    name: str  # the viewtype section's title: "Module Views"
+    section_id: str  # the viewtype's own section
+    fields: dict[str, CardField]  # keyed by VIEWTYPE_FIELDS, in that order
+
+
+class ProposedConcept(TypedDict):
+    """A concept as the model proposes it, before code gives it an id."""
+
+    name: str  # the term, as the book writes it, in the singular: "view"
+    synonyms: list[str]  # other names the book uses for the same term
+    definition: CardField  # the definition in the card's own words, and its quote
+    sections: list[str]  # ids of the sections that define or explain it
+
+
+class Concept(ProposedConcept):
+    id: str  # "concept:view": from the canonical name
+
+
+def concept_id(name: str) -> str:
+    """The stable id of a concept: "Architecture View" -> "concept:architecture-view"."""
+    return "concept:" + "-".join(re.findall(r"\w+", name.lower()))

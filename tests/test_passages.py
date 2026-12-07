@@ -81,6 +81,11 @@ def test_passages_come_only_from_body_sections_and_never_hold_a_caption(
         "section:2.1.5",
         "section:2.1.6",
         "section:2.2",
+        "section:2.5.1",
+        "section:2.5.2",
+        "section:2.5.3",
+        "section:2.5.4",
+        "section:2.5.5",
     ]
     for passage in passages:
         heading, body = passage["text"].split("\n", 1)
@@ -96,7 +101,7 @@ def test_review_page_summarises_the_passages(workspace, run_ingest):
     run_ingest("ch02")
 
     lines = (workspace["data"] / "review" / "ch02.md").read_text().splitlines()
-    assert "- Passages: 10 (1 over 90 words)" in lines
+    assert "- Passages: 15 (1 over 90 words)" in lines
     summary = lines.index("## Passages")
     # Sizes count the heading path: 2.1.3's passages are 13 + 66 and 13 + 29.
     assert "- 2.1.3: 2 passages, 42-79 words" in lines[summary:]
