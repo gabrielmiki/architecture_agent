@@ -51,6 +51,11 @@ ICON = Picture(30, 30, "grey")
 # discussion questions, and a further-reading section that must be dropped.
 # "2010. Count ..." starts like a question but is the wrapped end of
 # question 2: only the next number in order starts a new question.
+#
+# Two sections are long enough to test passages:
+#   2.1.2  a short sentence, then one sentence of more than 90 words
+#   2.1.3  more than 90 words of sentences that wrap across lines, with
+#          two bullets (the first without a full stop)
 
 # The headings copy the book's numbering, including the six-subsection
 # template of a style. Two lines only look like headings:
@@ -72,8 +77,23 @@ PAGES = [
         Picture(120, 80, "red"),
         "2.1.2 Elements, Relations, and Properties",
         "Its elements are bushes, planted in a row.",
+        "Each bush has a height, a width, a colour, a smell, an age, a planter, a",
+        "watering day, a pruning day, a favourite bird, a number of thorns, a kind of",
+        "leaf, a kind of flower, a kind of berry, a list of pests, a list of cures, a",
+        "note about the soil, a note about the light, a note about the wind, a note",
+        "about the frost, a name the children gave it, a name the gardener uses, and",
+        "a place in the row that never changes, even when the bush beside it dies and",
+        "a new one is planted in its place.",
         "2.1.3 What the Hedge Style Is For",
-        "A hedge keeps the goats out.",
+        "A hedge keeps the goats out. The gardener lists its other uses:",
+        "• It shades the bench",
+        "• It fences in the hens.",
+        "It also keeps the wind off the young beans in the vegetable",
+        "beds behind it. Birds build their nests deep inside it, where the cats",
+        "cannot reach them. In winter the bare branches still slow the snow as",
+        "it drifts across the lawn. Nobody has ever counted how many bushes it",
+        "holds, and nobody wants to start now. Its roots hold the bank of the",
+        "ditch together when the autumn rain comes.",
         "2.1.4 Notations for the Hedge Style",
         "Draw a hedge as a green line. Figure",
         "2.2 shows the hedge from above.",

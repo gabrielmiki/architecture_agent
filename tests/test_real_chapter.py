@@ -86,7 +86,25 @@ def test_real_chapter_2_is_ingested(tmp_path):
     assert [q["id"] for q in questions] == [f"question:ch02:{n}" for n in range(1, 8)]
     assert {q["section_id"] for q in questions} == {"section:2.8"}
 
+    # Passages fit the embedder, point to a body section, and hold no caption.
+    passages = json.loads((folder / "06_passages.json").read_text())
+    body_ids = {
+        s["id"]
+        for s in json.loads((folder / "04_sections.json").read_text())
+        if s["number"] not in ("2.7", "2.8")
+    }
+    assert passages
+    for passage in passages:
+        assert len(passage["text"].split()) <= 90, passage["id"]
+        assert passage["section_id"] in body_ids, passage["id"]
+        # With its label: body text may repeat a caption's words in a sentence.
+        for figure in figures:
+            kind = "Figure" if figure["id"].startswith("fig:") else "Table"
+            labelled = f"{kind} {figure['number']} {figure['caption']}"
+            assert labelled not in passage["text"], passage["id"]
+
     # Counts only: never print book text.
     print(f"\nline-end hyphens: {len(raw_breaks)} raw -> {len(clean_breaks)} left")
     print(f"sections: {len(sections)}")
     print(f"figures: {len(figures)}, mentioned: {sum(bool(f['mentioned_in']) for f in figures)}")
+    print(f"passages: {len(passages)}")

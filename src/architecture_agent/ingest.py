@@ -24,6 +24,7 @@ from architecture_agent.chapter_end import (
 )
 from architecture_agent.figures import FigureError, extract_figures
 from architecture_agent.model import Page
+from architecture_agent.passages import build_passages
 from architecture_agent.review_page import write_review_page
 from architecture_agent.sections import build_sections
 
@@ -137,6 +138,14 @@ STEPS = [
             step_files.QUESTIONS: extract_questions(
                 chapter, outputs[step_files.SECTIONS_WITHOUT_CAPTIONS]
             ),
+        },
+    ),
+    Step(
+        (step_files.PASSAGES,),
+        lambda chapter, outputs: {
+            step_files.PASSAGES: build_passages(
+                outputs[step_files.SECTIONS_WITHOUT_CAPTIONS]
+            )
         },
     ),
 ]

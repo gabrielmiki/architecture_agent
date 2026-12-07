@@ -7,12 +7,15 @@ always shows the latest outputs. Later steps add their items to it.
 from pathlib import Path
 
 from architecture_agent import step_files
-from architecture_agent.model import Checklist, DiscussionQuestion, Figure, Section
+from architecture_agent.model import (
+    Checklist,
+    DiscussionQuestion,
+    Figure,
+    Passage,
+    Section,
+)
+from architecture_agent.passages import WORD_LIMIT, word_count
 from architecture_agent.sections import heading_lookalikes
-
-
-def word_count(text: str) -> int:
-    return len(text.split())
 
 
 def tree_line(section: Section) -> str:
@@ -64,15 +67,34 @@ def question_line(question: DiscussionQuestion) -> str:
     return f"- {question['id']} (in {where}): {question['text']}"
 
 
+def passage_lines(sections: list[Section], passages: list[Passage]) -> list[str]:
+    """One line per section with passages: their count and size range."""
+    lines = []
+    for section in sections:
+        sizes = [
+            word_count(p["text"]) for p in passages if p["section_id"] == section["id"]
+        ]
+        if not sizes:
+            continue
+        if len(sizes) == 1:
+            lines.append(f"- {section['number']}: 1 passage, {sizes[0]} words")
+        else:
+            size_range = f"{min(sizes)}-{max(sizes)}"
+            lines.append(f"- {section['number']}: {len(sizes)} passages, {size_range} words")
+    return lines
+
+
 def render(
     chapter: str,
     sections: list[Section],
     figures: list[Figure],
     checklists: list[Checklist],
     questions: list[DiscussionQuestion],
+    passages: list[Passage],
 ) -> str:
     total_words = sum(word_count(section["text"]) for section in sections)
     unmatched = [figure for figure in figures if not figure["image"]]
+    too_long = [p for p in passages if word_count(p["text"]) > WORD_LIMIT]
     lines = [
         f"# Review: {chapter}",
         "",
@@ -83,6 +105,7 @@ def render(
         f"- Figures: {len(figures)} ({len(unmatched)} unmatched)",
         f"- Checklist entries: {sum(len(c['entries']) for c in checklists)}",
         f"- Discussion questions: {len(questions)}",
+        f"- Passages: {len(passages)} ({len(too_long)} over {WORD_LIMIT} words)",
         "",
         "## Section tree",
         "",
@@ -124,6 +147,18 @@ def render(
         "",
         *(question_line(question) for question in questions),
         "",
+        "## Passages",
+        "",
+        "Per section: how many, and their sizes in words, heading path included.",
+        "",
+        *passage_lines(sections, passages),
+        "",
+        f"## Passages over {WORD_LIMIT} words",
+        "",
+        "Each is one sentence too long to cut. The embedder may miss its end.",
+        "",
+        *(f"- {p['id']} ({word_count(p['text'])} words)" for p in too_long),
+        "",
         "## Figures",
         "",
         *(line for figure in figures for line in figure_block(chapter, figure)),
@@ -142,6 +177,7 @@ def write_review_page(chapter: str, outputs: dict, review_folder: Path) -> Path:
         outputs[step_files.FIGURES],
         outputs[step_files.CHECKLIST],
         outputs[step_files.QUESTIONS],
+        outputs[step_files.PASSAGES],
     )
     path.write_text(page)
     return path

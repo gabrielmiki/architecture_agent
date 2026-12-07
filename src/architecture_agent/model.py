@@ -41,3 +41,9 @@ class DiscussionQuestion(TypedDict):
     number: int  # as the chapter numbers it
     section_id: str
     text: str  # its wrapped lines joined
+
+
+class Passage(TypedDict):
+    id: str  # "passage:2.4.1:3": the third passage of section 2.4.1
+    section_id: str  # the one section it was cut from
+    text: str  # the section's heading path, a line break, then whole sentences
