@@ -70,3 +70,15 @@ One way of building the agent within a part: custom, done-for-you or advanced.
 
 **Stage**:
 One runnable step of a track that adds a single harness layer.
+
+**Model gateway**:
+The one door every model call goes through. It prices each call, so a run can say what it cost.
+_Avoid_: client, LLM wrapper
+
+**Scripted responder**:
+The stand-in for the model in tests: it answers from a file of replies, offline and the same every time.
+_Avoid_: mock model, fake LLM
+
+**Quote check**:
+Code's check that a quote on a card appears in the section the card says it came from.
+_Avoid_: validation, verification

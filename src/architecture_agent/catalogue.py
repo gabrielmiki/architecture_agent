@@ -15,6 +15,12 @@ CHAPTER_PREFIXES = {
     "ch02": "2. ",
 }
 
+# The viewtype each chapter's styles belong to. Chapters without styles of
+# their own are not listed.
+CHAPTER_VIEWTYPES = {
+    "ch02": "module",
+}
+
 
 class ChapterError(Exception):
     """A chapter id that is unknown, or whose PDF cannot be found."""
@@ -44,3 +50,11 @@ def chapter_pdf(chapter: str) -> Path:
             f"Expected one PDF starting with {prefix!r} in {sources}, found {len(matches)}"
         )
     return matches[0]
+
+
+def chapter_viewtype(chapter: str) -> str:
+    """The viewtype id of the chapter's styles: "viewtype:module" for ch02."""
+    require_known_chapter(chapter)
+    if chapter not in CHAPTER_VIEWTYPES:
+        raise ChapterError(f"Chapter {chapter!r} has styles but no viewtype in the catalogue")
+    return f"viewtype:{CHAPTER_VIEWTYPES[chapter]}"

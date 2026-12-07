@@ -12,3 +12,5 @@ IMAGES = "images"  # a folder: one file per figure picture, never read back
 CHECKLIST = "05_checklist.json"
 QUESTIONS = "05_questions.json"
 PASSAGES = "06_passages.json"
+CARDS = "07_cards.json"  # as the model wrote them
+CHECKED_CARDS = "08_checked_cards.json"  # each field marked passed or failed

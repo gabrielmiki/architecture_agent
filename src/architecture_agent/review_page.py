@@ -13,6 +13,7 @@ from architecture_agent.model import (
     Figure,
     Passage,
     Section,
+    StyleCard,
 )
 from architecture_agent.passages import WORD_LIMIT, word_count
 from architecture_agent.sections import heading_lookalikes
@@ -84,6 +85,25 @@ def passage_lines(sections: list[Section], passages: list[Passage]) -> list[str]
     return lines
 
 
+def card_block(card: StyleCard) -> list[str]:
+    """One card: heading, then each field's text, quote and source section.
+    A field whose quote failed its check gets a warning line."""
+    lines = [f"### {card['id']} {card['name']} ({card['viewtype_id']})", ""]
+    for name, field in card["fields"].items():
+        where = book_number(field["section_id"])
+        label = name.replace("_", " ").capitalize()  # "relation_to_other_styles"
+        lines += [f"**{label}**: {field['text']}", "", f"> {field['quote']} ({where})", ""]
+        if field["check"] == "failed":
+            lines += [f"**⚠ Quote not found in {where}.**", ""]
+    return lines
+
+
+def failed_checks(cards: list[StyleCard]) -> int:
+    return sum(
+        field["check"] == "failed" for card in cards for field in card["fields"].values()
+    )
+
+
 def render(
     chapter: str,
     sections: list[Section],
@@ -91,6 +111,7 @@ def render(
     checklists: list[Checklist],
     questions: list[DiscussionQuestion],
     passages: list[Passage],
+    cards: list[StyleCard],
 ) -> str:
     total_words = sum(word_count(section["text"]) for section in sections)
     unmatched = [figure for figure in figures if not figure["image"]]
@@ -106,6 +127,7 @@ def render(
         f"- Checklist entries: {sum(len(c['entries']) for c in checklists)}",
         f"- Discussion questions: {len(questions)}",
         f"- Passages: {len(passages)} ({len(too_long)} over {WORD_LIMIT} words)",
+        f"- Style cards: {len(cards)} ({failed_checks(cards)} failed quote check)",
         "",
         "## Section tree",
         "",
@@ -159,6 +181,12 @@ def render(
         "",
         *(f"- {p['id']} ({word_count(p['text'])} words)" for p in too_long),
         "",
+        "## Style cards",
+        "",
+        "Check each card against its sections. A quote marked ⚠ was not found",
+        "in the section it cites: the model may have invented or changed it.",
+        "",
+        *(line for card in cards for line in card_block(card)),
         "## Figures",
         "",
         *(line for figure in figures for line in figure_block(chapter, figure)),
@@ -178,6 +206,7 @@ def write_review_page(chapter: str, outputs: dict, review_folder: Path) -> Path:
         outputs[step_files.CHECKLIST],
         outputs[step_files.QUESTIONS],
         outputs[step_files.PASSAGES],
+        outputs[step_files.CHECKED_CARDS],
     )
     path.write_text(page)
     return path

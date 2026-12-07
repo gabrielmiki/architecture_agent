@@ -15,14 +15,34 @@ from pathlib import Path
 import pytest
 
 from architecture_agent.config import sources_path
+from architecture_agent.style_cards import CARD_FIELDS
+from conftest import without_credentials
 
 pytestmark = pytest.mark.skipif(
     not sources_path().exists(), reason="the book sources are not on this machine"
 )
 
 
+# The same made-up reply for every style. It cites no real section, so every
+# quote check fails: this test checks which styles are found, not the cards.
+ANY_STYLE = {
+    "output": {
+        name: {"text": "Made up.", "quote": "Made up.", "section_id": "section:0"}
+        for name in CARD_FIELDS
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+}
+
+
 def test_real_chapter_2_is_ingested(tmp_path):
-    env = {**os.environ, "ARCH_AGENT_DATA": str(tmp_path)}
+    script = tmp_path / "script.json"
+    script.write_text(json.dumps({"*": ANY_STYLE}))
+    env = {
+        **without_credentials(os.environ),
+        "ARCH_AGENT_DATA": str(tmp_path),
+        "ARCH_AGENT_SCRIPT": str(script),
+    }
     ingest = Path(sys.executable).parent / "ingest"
 
     result = subprocess.run(
@@ -102,6 +122,13 @@ def test_real_chapter_2_is_ingested(tmp_path):
             kind = "Figure" if figure["id"].startswith("fig:") else "Table"
             labelled = f"{kind} {figure['number']} {figure['caption']}"
             assert labelled not in passage["text"], passage["id"]
+
+    # Six styles, 2.6 Data Model included, though its titles break the
+    # pattern of the others. One model call each.
+    cards = json.loads((folder / "08_checked_cards.json").read_text())
+    assert [c["id"] for c in cards] == [f"style:2.{n}" for n in range(1, 7)]
+    assert {c["viewtype_id"] for c in cards} == {"viewtype:module"}
+    assert "model calls: 6," in result.stdout
 
     # Counts only: never print book text.
     print(f"\nline-end hyphens: {len(raw_breaks)} raw -> {len(clean_breaks)} left")

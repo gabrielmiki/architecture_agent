@@ -7,6 +7,7 @@ bold "Figure 2.N" label, the pictures they describe, and a small margin icon
 repeated on every page.
 """
 
+import json
 import os
 import subprocess
 import sys
@@ -56,6 +57,9 @@ ICON = Picture(30, 30, "grey")
 #   2.1.2  a short sentence, then one sentence of more than 90 words
 #   2.1.3  more than 90 words of sentences that wrap across lines, with
 #          two bullets (the first without a full stop)
+#
+# 2.1.4 ends in "self-/explaining", which the cleaner joins to
+# "selfexplaining": a quote that writes the hyphen must still pass.
 
 # The headings copy the book's numbering, including the six-subsection
 # template of a style. Two lines only look like headings:
@@ -96,7 +100,8 @@ PAGES = [
         "ditch together when the autumn rain comes.",
         "2.1.4 Notations for the Hedge Style",
         "Draw a hedge as a green line. Figure",
-        "2.2 shows the hedge from above.",
+        "2.2 shows the hedge from above. The line is self-",
+        "explaining.",
         "2.1.5 Relation to Other Styles",
         "A hedge is a thin kind of wall.",
         "Figure 2.4 and 2.1.3 show other walls.",
@@ -184,24 +189,67 @@ def write_fixture_pdf(path: Path) -> None:
     pdf.output(str(path))
 
 
+def field(text: str, quote: str, number: str) -> dict:
+    return {"text": text, "quote": quote, "section_id": f"section:{number}"}
+
+
+# What the scripted responder answers when ingestion asks for the Hedge
+# Style's card. Every quote is in its section except the last, which is
+# invented on purpose. Two quotes test the checker's normalising:
+#   properties  crosses a line break ("a kind of / leaf")
+#   notations   writes "self-explaining", which the cleaner joined
+HEDGE_CARD = {
+    "elements": field("Bushes.", "Its elements are bushes", "2.1.2"),
+    "relations": field("Bushes stand side by side.", "planted in a row", "2.1.2"),
+    "properties": field(
+        "Many details per bush.", "a number of thorns, a kind of leaf", "2.1.2"
+    ),
+    "purpose": field("Keeping goats out.", "A hedge keeps the goats out.", "2.1.3"),
+    "notations": field(
+        "A green line.", "The line is self-explaining.", "2.1.4"
+    ),
+    "relation_to_other_styles": field(
+        "A kind of fence.", "A hedge is the oldest kind of fence.", "2.1.5"
+    ),
+}
+
+# Replies keyed by the task ingestion names when it asks; each one says
+# what tokens it pretends to have used, so its cost is known.
+SCRIPT = {
+    "style:2.1": {"output": HEDGE_CARD, "input_tokens": 1200, "output_tokens": 300},
+}
+
+
 @pytest.fixture
 def workspace(tmp_path: Path) -> dict[str, Path]:
-    """A sources folder holding the fake Chapter 2, and an empty data folder."""
+    """A sources folder holding the fake Chapter 2, an empty data folder,
+    and the script the stand-in model answers from."""
     sources = tmp_path / "sources"
     sources.mkdir()
     write_fixture_pdf(sources / "2. A Made-Up Chapter _ An Invented Book.pdf")
-    return {"sources": sources, "data": tmp_path / "data"}
+    script = tmp_path / "script.json"
+    script.write_text(json.dumps(SCRIPT))
+    return {"sources": sources, "data": tmp_path / "data", "script": script}
+
+
+def without_credentials(env) -> dict[str, str]:
+    return {name: value for name, value in env.items() if not name.startswith("ANTHROPIC_")}
 
 
 @pytest.fixture
 def run_ingest(workspace):
-    """Run the real `ingest` command against the workspace, like a user would."""
+    """Run the real `ingest` command against the workspace, like a user would.
+
+    The model is the scripted responder, and no credential reaches the
+    command: a test can never call the real API.
+    """
 
     def run(*args: str) -> subprocess.CompletedProcess:
         env = {
-            **os.environ,
+            **without_credentials(os.environ),
             "ARCH_AGENT_SOURCES": str(workspace["sources"]),
             "ARCH_AGENT_DATA": str(workspace["data"]),
+            "ARCH_AGENT_SCRIPT": str(workspace["script"]),
         }
         ingest = Path(sys.executable).parent / "ingest"
         return subprocess.run(

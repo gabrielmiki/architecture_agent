@@ -23,10 +23,13 @@ from architecture_agent.chapter_end import (
     extract_questions,
 )
 from architecture_agent.figures import FigureError, extract_figures
+from architecture_agent.gateway import GatewayError, ModelGateway, gateway_from_environment
 from architecture_agent.model import Page
 from architecture_agent.passages import build_passages
+from architecture_agent.quote_check import check_cards
 from architecture_agent.review_page import write_review_page
 from architecture_agent.sections import build_sections
+from architecture_agent.style_cards import build_style_cards
 
 
 def extract_raw(chapter: str) -> list[Page]:
@@ -88,7 +91,7 @@ def read_output(folder: Path, name: str) -> list:
     return json.loads(path.read_text())
 
 
-def figures_outputs(chapter: str, outputs: dict) -> dict:
+def figures_outputs(chapter: str, outputs: dict, gateway: ModelGateway) -> dict:
     """Step 4's files: the figures, the sections without their captions,
     and one image file per picture found."""
     step = extract_figures(chapter_pdf(chapter), outputs[step_files.SECTIONS])
@@ -101,24 +104,25 @@ def figures_outputs(chapter: str, outputs: dict) -> dict:
 
 class Step(NamedTuple):
     json_files: tuple[str, ...]  # the JSON files it writes, read back by later runs
-    run: Callable  # (chapter id, outputs so far) -> {file name: content}
+    run: Callable  # (chapter id, outputs so far, gateway) -> {file name: content}
     writes_images: bool = False  # also writes image files under images/
 
 
-# In order. Every step receives the chapter id and the outputs of all the
-# steps before it, keyed by file name.
+# In order. Every step receives the chapter id, the outputs of all the
+# steps before it, keyed by file name, and the model gateway. Only the
+# steps that need a model use the gateway.
 STEPS = [
     Step(
         (step_files.RAW,),
-        lambda chapter, outputs: {step_files.RAW: extract_raw(chapter)},
+        lambda chapter, outputs, gateway: {step_files.RAW: extract_raw(chapter)},
     ),
     Step(
         (step_files.CLEAN,),
-        lambda chapter, outputs: {step_files.CLEAN: clean(outputs[step_files.RAW])},
+        lambda chapter, outputs, gateway: {step_files.CLEAN: clean(outputs[step_files.RAW])},
     ),
     Step(
         (step_files.SECTIONS,),
-        lambda chapter, outputs: {
+        lambda chapter, outputs, gateway: {
             step_files.SECTIONS: drop_further_reading(
                 build_sections(chapter_number(chapter), outputs[step_files.CLEAN])
             )
@@ -131,7 +135,7 @@ STEPS = [
     ),
     Step(
         (step_files.CHECKLIST, step_files.QUESTIONS),
-        lambda chapter, outputs: {
+        lambda chapter, outputs, gateway: {
             step_files.CHECKLIST: extract_checklist(
                 chapter, outputs[step_files.SECTIONS_WITHOUT_CAPTIONS]
             ),
@@ -142,9 +146,25 @@ STEPS = [
     ),
     Step(
         (step_files.PASSAGES,),
-        lambda chapter, outputs: {
+        lambda chapter, outputs, gateway: {
             step_files.PASSAGES: build_passages(
                 outputs[step_files.SECTIONS_WITHOUT_CAPTIONS]
+            )
+        },
+    ),
+    Step(
+        (step_files.CARDS,),
+        lambda chapter, outputs, gateway: {
+            step_files.CARDS: build_style_cards(
+                chapter, outputs[step_files.SECTIONS_WITHOUT_CAPTIONS], gateway
+            )
+        },
+    ),
+    Step(
+        (step_files.CHECKED_CARDS,),
+        lambda chapter, outputs, gateway: {
+            step_files.CHECKED_CARDS: check_cards(
+                outputs[step_files.CARDS], outputs[step_files.SECTIONS_WITHOUT_CAPTIONS]
             )
         },
     ),
@@ -164,6 +184,8 @@ def main() -> None:
     args = parser.parse_args()
     folder = config.data_path() / "ingest" / args.chapter
 
+    gateway = gateway_from_environment()
+
     # Steps before --from-step are not run again: their files are read back.
     outputs: dict = {}
     for step in STEPS[: args.from_step - 1]:
@@ -176,8 +198,10 @@ def main() -> None:
             # the new ones: start from an empty folder.
             shutil.rmtree(folder / step_files.IMAGES, ignore_errors=True)
         try:
-            produced = step.run(args.chapter, outputs)
-        except (ChapterError, FigureError) as error:
+            produced = step.run(args.chapter, outputs, gateway)
+        except (ChapterError, FigureError, GatewayError) as error:
+            # Calls made before the error were still paid for: say so.
+            print(gateway.summary())
             raise SystemExit(f"ingest: {error}")
         for name, content in produced.items():
             write_output(folder, name, content)
@@ -187,3 +211,4 @@ def main() -> None:
 
     print(f"{args.chapter}: steps {args.from_step}-{len(STEPS)} done -> {folder}")
     print(f"review page -> {review}")
+    print(gateway.summary())

@@ -1,0 +1,111 @@
+"""Tests for the style cards and their quote check, through the `ingest` command.
+
+The model is the scripted responder (see conftest), so these run offline.
+"""
+
+import json
+
+import jsonschema
+
+from architecture_agent.style_cards import CARD_SCHEMA
+from conftest import HEDGE_CARD
+
+
+def read_step_file(workspace, name: str):
+    return json.loads((workspace["data"] / "ingest" / "ch02" / name).read_text())
+
+
+def test_the_fixture_style_gets_a_card_that_follows_the_schema(workspace, run_ingest):
+    result = run_ingest("ch02")
+
+    assert result.returncode == 0, result.stderr
+    cards = read_step_file(workspace, "07_cards.json")
+    # Only 2.1 has the six template subsections: 2.2 Pond Style has none.
+    assert [card["id"] for card in cards] == ["style:2.1"]
+    card = cards[0]
+    assert card["name"] == "Hedge Style"
+    assert card["viewtype_id"] == "viewtype:module"
+    assert card["section_id"] == "section:2.1"
+    jsonschema.validate(card["fields"], CARD_SCHEMA)
+    assert card["fields"] == HEDGE_CARD
+
+
+def test_every_quote_passes_its_check_except_the_invented_one(workspace, run_ingest):
+    result = run_ingest("ch02")
+
+    assert result.returncode == 0, result.stderr
+    [card] = read_step_file(workspace, "08_checked_cards.json")
+    checks = {name: field["check"] for name, field in card["fields"].items()}
+    # properties crosses a line break and notations writes a hyphen the
+    # cleaner removed: both still pass. The invented quote fails, and its
+    # field is kept with everything the model wrote.
+    assert checks == {
+        "elements": "passed",
+        "relations": "passed",
+        "properties": "passed",
+        "purpose": "passed",
+        "notations": "passed",
+        "relation_to_other_styles": "failed",
+    }
+    failed = card["fields"]["relation_to_other_styles"]
+    assert failed["quote"] == HEDGE_CARD["relation_to_other_styles"]["quote"]
+
+
+def test_a_quote_must_be_in_the_section_it_cites(workspace, run_ingest):
+    run_ingest("ch02")
+    cards_file = workspace["data"] / "ingest" / "ch02" / "07_cards.json"
+    cards = json.loads(cards_file.read_text())
+    # A real quote from 2.1.3, said to come from 2.1.2.
+    cards[0]["fields"]["elements"]["quote"] = "A hedge keeps the goats out."
+    cards_file.write_text(json.dumps(cards))
+
+    result = run_ingest("ch02", "--from-step", "8")
+
+    assert result.returncode == 0, result.stderr
+    [card] = read_step_file(workspace, "08_checked_cards.json")
+    assert card["fields"]["elements"]["check"] == "failed"
+    assert card["fields"]["purpose"]["check"] == "passed"
+
+
+def test_the_run_prints_the_cost_of_its_model_calls(run_ingest):
+    result = run_ingest("ch02")
+
+    assert result.returncode == 0, result.stderr
+    # One call, scripted at 1200 input and 300 output tokens. At Sonnet
+    # 5.5's $2 and $10 per million: 0.0024 + 0.0030.
+    assert (
+        "model calls: 1, $0.0054 (1200 input tokens, 300 output tokens)"
+        in result.stdout.splitlines()
+    )
+
+
+def test_re_running_from_a_later_step_makes_no_model_calls(workspace, run_ingest):
+    run_ingest("ch02")
+    # With no script, a model call would fail: the command has no credentials.
+    workspace["script"].write_text("{}")
+
+    result = run_ingest("ch02", "--from-step", "8")
+
+    assert result.returncode == 0, result.stderr
+    assert "model calls: 0, $0.0000 (0 input tokens, 0 output tokens)" in result.stdout
+    assert read_step_file(workspace, "08_checked_cards.json")[0]["id"] == "style:2.1"
+
+
+def test_review_page_shows_cards_with_quotes_and_highlights_failed_checks(
+    workspace, run_ingest
+):
+    run_ingest("ch02")
+
+    lines = (workspace["data"] / "review" / "ch02.md").read_text().splitlines()
+    assert "- Style cards: 1 (1 failed quote check)" in lines
+    start = lines.index("## Style cards")
+    cards = lines[start:]
+    assert "### style:2.1 Hedge Style (viewtype:module)" in cards
+    # Each field: its name and text, then its quote and where it comes from.
+    purpose = cards.index("**Purpose**: Keeping goats out.")
+    assert cards[purpose + 2] == "> A hedge keeps the goats out. (2.1.3)"
+    failed = cards.index("**Relation to other styles**: A kind of fence.")
+    assert cards[failed + 2] == "> A hedge is the oldest kind of fence. (2.1.5)"
+    assert cards[failed + 4] == "**⚠ Quote not found in 2.1.5.**"
+    # Only the failed field carries the warning.
+    assert sum(line.startswith("**⚠") for line in cards) == 1

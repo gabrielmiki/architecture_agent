@@ -29,3 +29,21 @@ def sources_path() -> Path:
 def data_path() -> Path:
     """Folder where every generated file goes (gitignored)."""
     return Path(os.environ.get("ARCH_AGENT_DATA", REPO_ROOT / "data"))
+
+
+# The model the gateway calls.
+DEFAULT_MODEL = "claude-sonnet-5-5"
+
+# US dollars per million tokens: (input, output). The gateway prices every
+# call with this table, so a model missing from it cannot be called.
+# claude-sonnet-5 is here because the API may hand a refused request to it.
+PRICES_PER_MILLION = {
+    "claude-sonnet-5-5": (2.00, 10.00),
+    "claude-sonnet-5": (2.00, 10.00),
+}
+
+
+def script_path() -> Path | None:
+    """The scripted responder's replies, when the tests stand in for the model."""
+    script = os.environ.get("ARCH_AGENT_SCRIPT")
+    return Path(script) if script else None

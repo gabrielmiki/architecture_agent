@@ -1,6 +1,6 @@
 """The shapes of the data the ingestion steps pass along and write to disk."""
 
-from typing import TypedDict
+from typing import Literal, NotRequired, TypedDict
 
 
 class Page(TypedDict):
@@ -47,3 +47,20 @@ class Passage(TypedDict):
     id: str  # "passage:2.4.1:3": the third passage of section 2.4.1
     section_id: str  # the one section it was cut from
     text: str  # the section's heading path, a line break, then whole sentences
+
+
+class CardField(TypedDict):
+    text: str  # the card's own words
+    quote: str  # copied from the book, to support the text
+    section_id: str  # the section the quote comes from
+    # Added by the quote check (step 8): "passed" or "failed". A field that
+    # failed is kept, so the review page can show it.
+    check: NotRequired[Literal["passed", "failed"]]
+
+
+class StyleCard(TypedDict):
+    id: str  # "style:2.4"
+    name: str  # the style section's title: "Layered Style", "Data Model"
+    viewtype_id: str  # "viewtype:module"
+    section_id: str  # the style's own section
+    fields: dict[str, CardField]  # keyed by CARD_FIELDS, in that order
