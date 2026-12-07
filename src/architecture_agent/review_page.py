@@ -7,7 +7,7 @@ always shows the latest outputs. Later steps add their items to it.
 from pathlib import Path
 
 from architecture_agent import step_files
-from architecture_agent.model import Figure, Section
+from architecture_agent.model import Checklist, DiscussionQuestion, Figure, Section
 from architecture_agent.sections import heading_lookalikes
 
 
@@ -47,7 +47,30 @@ def figure_block(chapter: str, figure: Figure) -> list[str]:
     ]
 
 
-def render(chapter: str, sections: list[Section], figures: list[Figure]) -> str:
+def checklist_block(checklists: list[Checklist]) -> list[str]:
+    """The checklist's id and home section, then one bullet per entry."""
+    if not checklists:
+        return ["No checklist found.", ""]
+    lines = []
+    for checklist in checklists:
+        lines += [f"{checklist['id']} (in {book_number(checklist['section_id'])})", ""]
+        lines += [f"- {entry}" for entry in checklist["entries"]]
+        lines.append("")
+    return lines
+
+
+def question_line(question: DiscussionQuestion) -> str:
+    where = book_number(question["section_id"])
+    return f"- {question['id']} (in {where}): {question['text']}"
+
+
+def render(
+    chapter: str,
+    sections: list[Section],
+    figures: list[Figure],
+    checklists: list[Checklist],
+    questions: list[DiscussionQuestion],
+) -> str:
     total_words = sum(word_count(section["text"]) for section in sections)
     unmatched = [figure for figure in figures if not figure["image"]]
     lines = [
@@ -58,6 +81,8 @@ def render(chapter: str, sections: list[Section], figures: list[Figure]) -> str:
         f"- Sections: {len(sections)}",
         f"- Words: {total_words}",
         f"- Figures: {len(figures)} ({len(unmatched)} unmatched)",
+        f"- Checklist entries: {sum(len(c['entries']) for c in checklists)}",
+        f"- Discussion questions: {len(questions)}",
         "",
         "## Section tree",
         "",
@@ -92,6 +117,13 @@ def render(chapter: str, sections: list[Section], figures: list[Figure]) -> str:
             if not figure["section_id"]
         ),
         "",
+        "## Checklist",
+        "",
+        *checklist_block(checklists),
+        "## Discussion questions",
+        "",
+        *(question_line(question) for question in questions),
+        "",
         "## Figures",
         "",
         *(line for figure in figures for line in figure_block(chapter, figure)),
@@ -104,5 +136,12 @@ def write_review_page(chapter: str, outputs: dict, review_folder: Path) -> Path:
     review_folder.mkdir(parents=True, exist_ok=True)
     path = review_folder / f"{chapter}.md"
     sections = outputs[step_files.SECTIONS_WITHOUT_CAPTIONS]
-    path.write_text(render(chapter, sections, outputs[step_files.FIGURES]))
+    page = render(
+        chapter,
+        sections,
+        outputs[step_files.FIGURES],
+        outputs[step_files.CHECKLIST],
+        outputs[step_files.QUESTIONS],
+    )
+    path.write_text(page)
     return path

@@ -17,6 +17,11 @@ from architecture_agent import config
 from architecture_agent import step_files
 from architecture_agent.browser_lines import is_browser_line
 from architecture_agent.catalogue import ChapterError, chapter_number, chapter_pdf
+from architecture_agent.chapter_end import (
+    drop_further_reading,
+    extract_checklist,
+    extract_questions,
+)
 from architecture_agent.figures import FigureError, extract_figures
 from architecture_agent.model import Page
 from architecture_agent.review_page import write_review_page
@@ -113,8 +118,8 @@ STEPS = [
     Step(
         (step_files.SECTIONS,),
         lambda chapter, outputs: {
-            step_files.SECTIONS: build_sections(
-                chapter_number(chapter), outputs[step_files.CLEAN]
+            step_files.SECTIONS: drop_further_reading(
+                build_sections(chapter_number(chapter), outputs[step_files.CLEAN])
             )
         },
     ),
@@ -122,6 +127,17 @@ STEPS = [
         (step_files.FIGURES, step_files.SECTIONS_WITHOUT_CAPTIONS),
         figures_outputs,
         writes_images=True,
+    ),
+    Step(
+        (step_files.CHECKLIST, step_files.QUESTIONS),
+        lambda chapter, outputs: {
+            step_files.CHECKLIST: extract_checklist(
+                chapter, outputs[step_files.SECTIONS_WITHOUT_CAPTIONS]
+            ),
+            step_files.QUESTIONS: extract_questions(
+                chapter, outputs[step_files.SECTIONS_WITHOUT_CAPTIONS]
+            ),
+        },
     ),
 ]
 

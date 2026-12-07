@@ -28,3 +28,16 @@ class Figure(TypedDict):
     image: str | None  # "images/fig_2.4.png", None when no picture was found
     section_id: str | None  # the section the caption sits in; None if not found
     mentioned_in: list[str]  # ids of the sections whose text names it
+
+
+class Checklist(TypedDict):
+    id: str  # "checklist:ch02": a chapter has at most one
+    section_id: str  # the section it is the text of
+    entries: list[str]  # one per bullet, its wrapped lines joined
+
+
+class DiscussionQuestion(TypedDict):
+    id: str  # "question:ch02:3"
+    number: int  # as the chapter numbers it
+    section_id: str
+    text: str  # its wrapped lines joined

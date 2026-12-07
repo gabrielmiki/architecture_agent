@@ -9,3 +9,5 @@ SECTIONS = "03_sections.json"
 FIGURES = "04_figures.json"
 SECTIONS_WITHOUT_CAPTIONS = "04_sections.json"
 IMAGES = "images"  # a folder: one file per figure picture, never read back
+CHECKLIST = "05_checklist.json"
+QUESTIONS = "05_questions.json"

@@ -18,7 +18,7 @@ from fpdf import FPDF
 from PIL import Image
 
 HEADER = "12/1/26, 10:55 AM 2. A Made-Up Chapter | An Invented Book"
-FOOTER = "https://example.com/library/view/invented-book/ch02.html {page}/2"
+FOOTER = "https://example.com/library/view/invented-book/ch02.html {page}/3"
 
 class Caption(NamedTuple):
     label: str  # set in bold, like the book: "Figure 2.1"
@@ -45,6 +45,12 @@ ICON = Picture(30, 30, "grey")
 #               the uncaptioned picture after the heading is never given to it
 #   Table 2.1   tables are captioned pictures too
 # "Figure 2.4 and 2.1.3" names figure 2.4 and section 2.1.3, not figure 2.1.
+#
+# The chapter closes like the book's chapters do: a summary checklist of
+# bullets (continued on page 3, entries wrapped over two lines), numbered
+# discussion questions, and a further-reading section that must be dropped.
+# "2010. Count ..." starts like a question but is the wrapped end of
+# question 2: only the next number in order starts a new question.
 
 # The headings copy the book's numbering, including the six-subsection
 # template of a style. Two lines only look like headings:
@@ -101,6 +107,19 @@ PAGES = [
         Caption("Table 2.1", ["The garden in short"]),
         Picture(100, 60, "yellow"),
     ],
+    [
+        "\u2022 A hedge keeps the goats out and is drawn",
+        "as a green line.",
+        "\u2022 A pond holds the rain.",
+        "2.4 Discussion Questions",
+        "1. Why would a garden need a hedge if it",
+        "has no goats?",
+        "2. How many bushes were planted in",
+        "2010. Count them twice.",
+        "3. Draw the garden from above.",
+        "2.5 For Further Reading",
+        "An invented gardener wrote about hedges (Gardener 1999).",
+    ],
 ]
 
 
@@ -128,6 +147,7 @@ def write_fixture_pdf(path: Path) -> None:
     """Write PAGES to a PDF, with the browser header and footer and the
     margin icon on every page."""
     pdf = FPDF()
+    pdf.core_fonts_encoding = "cp1252"  # has the book's bullet, "\u2022"
     pdf.set_font("Helvetica", size=11)
     for number, items in enumerate(PAGES, start=1):
         pdf.add_page()

@@ -116,7 +116,7 @@ def test_captions_are_cut_out_of_the_section_text(workspace, run_ingest):
     # An unmatched caption loses only its first line; the rest stays as
     # text, starting with the whole word that was broken at the line end.
     assert after["section:2.2"].endswith("the gate.\npicture, near the gate")
-    assert after["section:2.3"] == "Nothing here comes from a real book."
+    assert after["section:2.3"].startswith("Nothing here comes from a real book.\n\u2022")
 
 
 def test_rerunning_the_figures_step_starts_from_an_empty_images_folder(

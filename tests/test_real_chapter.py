@@ -53,8 +53,9 @@ def test_real_chapter_2_is_ingested(tmp_path):
         children[number.rsplit(".", 1)[0]].append(number)
 
     # 2.1-2.6 are the six styles, each with the six-subsection template;
-    # 2.7-2.9 are the checklist, the discussion questions and further reading.
-    assert children["2"] == [f"2.{n}" for n in range(1, 10)]
+    # 2.7 and 2.8 are the checklist and the discussion questions. Further
+    # reading (2.9) is dropped.
+    assert children["2"] == [f"2.{n}" for n in range(1, 9)]
     for style in range(1, 7):
         assert children[f"2.{style}"] == [f"2.{style}.{n}" for n in range(1, 7)]
     for section in sections:
@@ -74,6 +75,16 @@ def test_real_chapter_2_is_ingested(tmp_path):
         assert figure["image"] and (folder / figure["image"]).exists(), figure["id"]
         assert figure["section_id"], figure["id"]
     assert len(list((folder / "images").iterdir())) == len(figures)
+
+    # One checklist of six bullets (one per style) and seven questions.
+    checklists = json.loads((folder / "05_checklist.json").read_text())
+    assert [(c["id"], c["section_id"]) for c in checklists] == [
+        ("checklist:ch02", "section:2.7")
+    ]
+    assert len(checklists[0]["entries"]) == 6
+    questions = json.loads((folder / "05_questions.json").read_text())
+    assert [q["id"] for q in questions] == [f"question:ch02:{n}" for n in range(1, 8)]
+    assert {q["section_id"] for q in questions} == {"section:2.8"}
 
     # Counts only: never print book text.
     print(f"\nline-end hyphens: {len(raw_breaks)} raw -> {len(clean_breaks)} left")

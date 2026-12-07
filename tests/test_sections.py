@@ -27,6 +27,8 @@ def test_sections_follow_the_fixture_numbering(workspace, run_ingest):
         ("section:2.1.6", "Examples Using the Hedge Style", "section:2.1"),
         ("section:2.2", "Pond Style", "section:2"),
         ("section:2.3", "Summary Checklist", "section:2"),
+        ("section:2.4", "Discussion Questions", "section:2"),
+        # 2.5 For Further Reading is dropped.
     ]
     for section in read_sections(workspace):
         assert section["id"] == f"section:{section['number']}"
@@ -61,11 +63,11 @@ def test_review_page_shows_the_section_tree_and_counts(workspace, run_ingest):
 
     page = (workspace["data"] / "review" / "ch02.md").read_text()
     lines = page.splitlines()
-    assert "- Sections: 10" in lines
+    assert "- Sections: 11" in lines
     assert "- 2 A Made-Up Chapter (21 words)" in lines
     assert "  - 2.1 Hedge Style (0 words)" in lines
     assert "    - 2.1.1 Overview (7 words)" in lines
-    assert "  - 2.3 Summary Checklist (7 words)" in lines
+    assert "  - 2.3 Summary Checklist (27 words)" in lines
     # Lines that look like headings but broke the numbering are listed,
     # so a heading lost by extraction does not vanish into the text.
     assert "- in 2.2: `2.1 Hedge Style for its roots.`" in lines
