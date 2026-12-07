@@ -64,6 +64,9 @@ def ingest_real(tmp_path: Path, chapter: str) -> subprocess.CompletedProcess:
         **without_credentials(os.environ),
         "ARCH_AGENT_DATA": str(tmp_path),
         "ARCH_AGENT_SCRIPT": str(script),
+        # The approved output is written beside the review file: keep it
+        # out of the repo's own review/ folder.
+        "ARCH_AGENT_REVIEW": str(tmp_path / "review"),
     }
     ingest = Path(sys.executable).parent / "ingest"
     return subprocess.run([str(ingest), chapter], env=env, capture_output=True, text=True)

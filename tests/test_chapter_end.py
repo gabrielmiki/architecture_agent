@@ -85,14 +85,14 @@ def test_review_page_shows_the_checklist_and_the_questions(workspace, run_ingest
     assert "- Discussion questions: 3" in lines
     checklist = lines.index("## Checklist")
     assert lines[checklist + 2 : checklist + 6] == [
-        "checklist:ch02 (in 2.3)",
+        "checklist:ch02 (in 2.3) · pending",
         "",
         "- A hedge keeps the goats out and is drawn as a green line.",
         "- A pond holds the rain.",
     ]
     questions = lines.index("## Discussion questions")
     assert lines[questions + 2 : questions + 5] == [
-        "- question:ch02:1 (in 2.4): Why would a garden need a hedge if it has no goats?",
-        "- question:ch02:2 (in 2.4): How many bushes were planted in 2010. Count them twice.",
-        "- question:ch02:3 (in 2.4): Draw the garden from above.",
+        "- question:ch02:1 (in 2.4) · pending: Why would a garden need a hedge if it has no goats?",
+        "- question:ch02:2 (in 2.4) · pending: How many bushes were planted in 2010. Count them twice.",
+        "- question:ch02:3 (in 2.4) · pending: Draw the garden from above.",
     ]

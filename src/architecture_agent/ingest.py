@@ -29,6 +29,14 @@ from architecture_agent.model import Concept, Page
 from architecture_agent.passages import build_passages
 from architecture_agent.quote_check import check_cards, check_concepts
 from architecture_agent.review_page import write_review_page
+from architecture_agent.review_store import (
+    COMMITTED_KINDS,
+    ReviewError,
+    approved_output,
+    item_states,
+    load_review,
+    reviewed_items,
+)
 from architecture_agent.sections import build_sections
 from architecture_agent.style_cards import build_style_cards
 from architecture_agent.viewtype_cards import build_viewtype_cards
@@ -137,6 +145,24 @@ def quote_check_outputs(chapter: str, outputs: dict, gateway: ModelGateway) -> d
     }
 
 
+def write_review_outputs(chapter: str, outputs: dict) -> Path:
+    """From the step outputs and the owner's review file, which is only read:
+
+    - the review page;
+    - data/approved/<chapter>.json, every approved item, for later stages;
+    - review/<chapter>.approved.json, the approved cards and concepts, to commit.
+
+    Returns the page's path.
+    """
+    review = load_review(config.review_path(), chapter)
+    approved = approved_output(outputs, review)
+    write_output(config.data_path() / "approved", f"{chapter}.json", approved)
+    committed = {kind: approved[kind] for kind in COMMITTED_KINDS}
+    write_output(config.review_path(), f"{chapter}.approved.json", committed)
+    states = item_states(reviewed_items(outputs), review)
+    return write_review_page(chapter, outputs, states, review, config.data_path() / "review")
+
+
 class Step(NamedTuple):
     json_files: tuple[str, ...]  # the JSON files it writes, read back by later runs
     run: Callable  # (chapter id, outputs so far, gateway) -> {file name: content}
@@ -207,6 +233,11 @@ STEPS = [
 ]
 
 
+def read_outputs(folder: Path, steps: list[Step]) -> dict:
+    """The JSON files these steps wrote in an earlier run, keyed by file name."""
+    return {name: read_output(folder, name) for step in steps for name in step.json_files}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Ingest one book chapter.")
     parser.add_argument("chapter", help="chapter id, e.g. ch02")
@@ -223,10 +254,7 @@ def main() -> None:
     gateway = gateway_from_environment()
 
     # Steps before --from-step are not run again: their files are read back.
-    outputs: dict = {}
-    for step in STEPS[: args.from_step - 1]:
-        for name in step.json_files:
-            outputs[name] = read_output(folder, name)
+    outputs = read_outputs(folder, STEPS[: args.from_step - 1])
 
     for step in STEPS[args.from_step - 1 :]:
         if step.writes_images:
@@ -243,8 +271,11 @@ def main() -> None:
             write_output(folder, name, content)
         outputs.update(produced)
 
-    review = write_review_page(args.chapter, outputs, config.data_path() / "review")
+    try:
+        page = write_review_outputs(args.chapter, outputs)
+    except ReviewError as error:
+        raise SystemExit(f"ingest: {error}")
 
     print(f"{args.chapter}: steps {args.from_step}-{len(STEPS)} done -> {folder}")
-    print(f"review page -> {review}")
+    print(f"review page -> {page}")
     print(gateway.summary())

@@ -97,11 +97,11 @@ def test_review_page_flags_unmatched_figures_and_shows_each_picture(workspace, r
     assert "- fig:2.5 in 2.2: A gate with no picture" in lines
     # Each figure: its picture (the link is relative to the review page),
     # its caption, its home section and where it is mentioned.
-    assert "### fig:2.2 (in 2.2)" in lines
+    assert "### fig:2.2 (in 2.2) · pending" in lines
     assert "![fig:2.2](../ingest/ch02/images/fig_2.2.png)" in lines
     assert "The pond after a storm" in lines
     assert "Mentioned in: 2.1.4, 2.2" in lines
-    assert "### fig:2.3 (in 2.2)" in lines
+    assert "### fig:2.3 (in 2.2) · pending" in lines
     assert "No picture found." in lines
 
 

@@ -101,7 +101,7 @@ def test_review_page_shows_cards_with_quotes_and_highlights_failed_checks(
     assert "- Style cards: 1 (1 failed quote check)" in lines
     start = lines.index("## Style cards")
     cards = lines[start : lines.index("## Concepts")]
-    assert "### style:2.1 Hedge Style (viewtype:module)" in cards
+    assert "### style:2.1 Hedge Style (viewtype:module) · pending" in cards
     # Each field: its name and text, then its quote and where it comes from.
     purpose = cards.index("**Purpose**: Keeping goats out.")
     assert cards[purpose + 2] == "> A hedge keeps the goats out. (2.1.3)"

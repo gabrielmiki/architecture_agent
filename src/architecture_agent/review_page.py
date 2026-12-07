@@ -1,10 +1,14 @@
 """The chapter's review page: one Markdown file to check a whole chapter.
 
-It is written at the end of every `ingest` run, from the step files, so it
-always shows the latest outputs. Later steps add their items to it.
+It is written at the end of every `ingest` run and after every `review`
+command, from the step files and the review file, so it always shows the
+latest outputs and each item's review state.
 """
 
+from collections import Counter
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 from architecture_agent import step_files
 from architecture_agent.model import (
@@ -20,6 +24,7 @@ from architecture_agent.model import (
     ViewtypeCard,
 )
 from architecture_agent.passages import WORD_LIMIT, word_count
+from architecture_agent.review_store import Review, State
 from architecture_agent.sections import heading_lookalikes
 
 
@@ -35,7 +40,7 @@ def book_number(item_id: str | None) -> str:
     return item_id.split(":", 1)[1] if item_id else "?"
 
 
-def figure_block(chapter: str, figure: Figure) -> list[str]:
+def figure_block(chapter: str, figure: Figure, state: State) -> list[str]:
     """One figure: heading, picture, caption, mentions."""
     if figure["image"]:
         # The page lives in data/review/, the images in data/ingest/<chapter>/.
@@ -44,7 +49,7 @@ def figure_block(chapter: str, figure: Figure) -> list[str]:
         picture = "No picture found."
     mentions = ", ".join(book_number(id) for id in figure["mentioned_in"]) or "nowhere"
     return [
-        f"### {figure['id']} (in {book_number(figure['section_id'])})",
+        f"### {figure['id']} (in {book_number(figure['section_id'])}) · {state}",
         "",
         picture,
         "",
@@ -55,21 +60,22 @@ def figure_block(chapter: str, figure: Figure) -> list[str]:
     ]
 
 
-def checklist_block(checklists: list[Checklist]) -> list[str]:
+def checklist_block(checklists: list[Checklist], states: dict[str, State]) -> list[str]:
     """The checklist's id and home section, then one bullet per entry."""
     if not checklists:
         return ["No checklist found.", ""]
     lines = []
     for checklist in checklists:
-        lines += [f"{checklist['id']} (in {book_number(checklist['section_id'])})", ""]
+        where = book_number(checklist["section_id"])
+        lines += [f"{checklist['id']} (in {where}) · {states[checklist['id']]}", ""]
         lines += [f"- {entry}" for entry in checklist["entries"]]
         lines.append("")
     return lines
 
 
-def question_line(question: DiscussionQuestion) -> str:
+def question_line(question: DiscussionQuestion, state: State) -> str:
     where = book_number(question["section_id"])
-    return f"- {question['id']} (in {where}): {question['text']}"
+    return f"- {question['id']} (in {where}) · {state}: {question['text']}"
 
 
 def passage_lines(sections: list[Section], passages: list[Passage]) -> list[str]:
@@ -108,12 +114,12 @@ def card_block(heading: str, fields: dict[str, CardField]) -> list[str]:
     return lines
 
 
-def concept_block(concept: Concept) -> list[str]:
+def concept_block(concept: Concept, state: State) -> list[str]:
     """One concept: synonyms, definition with its quote, the sections about it."""
     synonyms = ", ".join(concept["synonyms"]) or "none"
     sections = ", ".join(book_number(id) for id in concept["sections"])
     return [
-        f"### {concept['id']}",
+        f"### {concept['id']} · {state}",
         "",
         f"Synonyms: {synonyms}",
         "",
@@ -134,6 +140,66 @@ def failed_checks(cards: list[StyleCard] | list[ViewtypeCard]) -> int:
     )
 
 
+def doubts(item: Mapping[str, Any]) -> list[str]:
+    """What the extraction itself warns about in an item, whatever its verdict."""
+    fields = list(item.get("fields", {}).values())  # a card's fields
+    if "definition" in item:  # a concept's definition is a field too
+        fields.append(item["definition"])
+    reasons = []
+    if any(field["check"] == "failed" for field in fields):
+        reasons.append("failed quote check")
+    if "image" in item and not item["image"]:
+        reasons.append("no picture")
+    if "caption" in item and not item["section_id"]:
+        reasons.append("caption not found in the section text")
+    return reasons
+
+
+def needs_a_look(items: Sequence[Mapping[str, Any]], states: dict[str, State]) -> list[str]:
+    """The items to check first: those changed since the owner's verdict, then
+    pending items the extraction warns about. Items already judged as they
+    are now are left out, warnings or not."""
+    changed = [
+        f"- {item['id']} · changed: changed since the verdict"
+        for item in items
+        if states[item["id"]] == "changed"
+    ]
+    warned = [
+        f"- {item['id']} · pending: {', '.join(doubts(item))}"
+        for item in items
+        if states[item["id"]] == "pending" and doubts(item)
+    ]
+    to_check = changed + warned
+    if not to_check:
+        to_check = ["Nothing."]
+    return ["## Needs a look", "", *to_check, ""]
+
+
+def corrections_block(review: Review) -> list[str]:
+    """Every correction in the review file: the item, the field, my wording."""
+    lines = [
+        f"- {item_id}, {path}: {text}"
+        for item_id, entry in review.items()
+        for path, text in entry.get("corrections", {}).items()
+    ]
+    return ["## Corrections", "", *(lines or ["None."]), ""]
+
+
+def summary_block(states: dict[str, State]) -> list[str]:
+    """How far the chapter's review has got. Corrected items count as approved."""
+    count = Counter(states.values())
+    return [
+        "## Review summary",
+        "",
+        f"- Approved: {count['approved'] + count['corrected']}"
+        f" ({count['corrected']} corrected)",
+        f"- Pending: {count['pending']}",
+        f"- Changed since the verdict: {count['changed']}",
+        f"- Rejected: {count['rejected']}",
+        "",
+    ]
+
+
 def render(
     chapter: str,
     sections: list[Section],
@@ -145,14 +211,18 @@ def render(
     viewtype_cards: list[ViewtypeCard],
     concepts: list[Concept],
     dropped_concepts: list[ProposedConcept],
+    states: dict[str, State],
+    review: Review,
 ) -> str:
     total_words = sum(word_count(section["text"]) for section in sections)
     unmatched = [figure for figure in figures if not figure["image"]]
     too_long = [p for p in passages if word_count(p["text"]) > WORD_LIMIT]
     failed_concepts = sum(c["definition"]["check"] == "failed" for c in concepts)
+    items = [*viewtype_cards, *cards, *concepts, *figures, *checklists, *questions]
     lines = [
         f"# Review: {chapter}",
         "",
+        *needs_a_look(items, states),
         "## Counts",
         "",
         f"- Sections: {len(sections)}",
@@ -202,10 +272,10 @@ def render(
         "",
         "## Checklist",
         "",
-        *checklist_block(checklists),
+        *checklist_block(checklists, states),
         "## Discussion questions",
         "",
-        *(question_line(question) for question in questions),
+        *(question_line(question, states[question["id"]]) for question in questions),
         "",
         "## Passages",
         "",
@@ -227,7 +297,9 @@ def render(
         *(
             line
             for card in viewtype_cards
-            for line in card_block(f"{card['id']} {card['name']}", card["fields"])
+            for line in card_block(
+                f"{card['id']} {card['name']} · {states[card['id']]}", card["fields"]
+            )
         ),
         "## Style cards",
         "",
@@ -238,7 +310,9 @@ def render(
             line
             for card in cards
             for line in card_block(
-                f"{card['id']} {card['name']} ({card['viewtype_id']})", card["fields"]
+                f"{card['id']} {card['name']} ({card['viewtype_id']})"
+                f" · {states[card['id']]}",
+                card["fields"],
             )
         ),
         "## Concepts",
@@ -246,7 +320,11 @@ def render(
         "Only terms the chapter defines. Concepts that share a name were merged,",
         "within the chapter and with the concepts of chapters already ingested.",
         "",
-        *(line for concept in concepts for line in concept_block(concept)),
+        *(
+            line
+            for concept in concepts
+            for line in concept_block(concept, states[concept["id"]])
+        ),
         "## Concepts dropped",
         "",
         "Proposed by the model, but the quote does not name the term, so it",
@@ -256,13 +334,26 @@ def render(
         "",
         "## Figures",
         "",
-        *(line for figure in figures for line in figure_block(chapter, figure)),
+        *(
+            line
+            for figure in figures
+            for line in figure_block(chapter, figure, states[figure["id"]])
+        ),
+        *corrections_block(review),
+        *summary_block(states),
     ]
     return "\n".join(lines) + "\n"
 
 
-def write_review_page(chapter: str, outputs: dict, review_folder: Path) -> Path:
-    """Render the page from the step outputs, keyed by file name."""
+def write_review_page(
+    chapter: str,
+    outputs: dict,
+    states: dict[str, State],
+    review: Review,
+    review_folder: Path,
+) -> Path:
+    """Render the page from the step outputs, keyed by file name, the review
+    state of each item, and the owner's review file."""
     review_folder.mkdir(parents=True, exist_ok=True)
     path = review_folder / f"{chapter}.md"
     sections = outputs[step_files.SECTIONS_WITHOUT_CAPTIONS]
@@ -277,6 +368,8 @@ def write_review_page(chapter: str, outputs: dict, review_folder: Path) -> Path:
         outputs[step_files.CHECKED_VIEWTYPE_CARDS],
         outputs[step_files.CHECKED_CONCEPTS],
         outputs[step_files.DROPPED_CONCEPTS],
+        states,
+        review,
     )
     path.write_text(page)
     return path

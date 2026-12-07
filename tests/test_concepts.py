@@ -110,9 +110,9 @@ def test_review_page_shows_concepts_with_their_quotes_and_sections(workspace, ru
     lines = (workspace["data"] / "review" / "ch02.md").read_text().splitlines()
     assert "- Concepts: 3 (1 failed quote check, 1 dropped)" in lines
     concepts = lines[lines.index("## Concepts") :]
-    hedge = concepts.index("### concept:hedge")
+    hedge = concepts.index("### concept:hedge · pending")
     assert concepts[hedge : hedge + 9] == [
-        "### concept:hedge",
+        "### concept:hedge · pending",
         "",
         "Synonyms: hedgerow",
         "",
@@ -122,7 +122,7 @@ def test_review_page_shows_concepts_with_their_quotes_and_sections(workspace, ru
         "",
         "Sections: 2.1.1, 2.1.3, 2.1.5",
     ]
-    pond = concepts.index("### concept:pond")
+    pond = concepts.index("### concept:pond · pending")
     assert concepts[pond + 2] == "Synonyms: none"
     assert concepts[pond + 8] == "**⚠ Quote not found in 2.2.**"
     dropped = lines[lines.index("## Concepts dropped") :]

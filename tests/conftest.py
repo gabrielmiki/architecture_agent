@@ -348,16 +348,21 @@ def workspace(tmp_path: Path) -> dict[str, Path]:
     )
     script = tmp_path / "script.json"
     script.write_text(json.dumps(SCRIPT))
-    return {"sources": sources, "data": tmp_path / "data", "script": script}
+    return {
+        "sources": sources,
+        "data": tmp_path / "data",
+        "script": script,
+        "review": tmp_path / "review",  # stands in for the repo's review/ folder
+    }
 
 
 def without_credentials(env) -> dict[str, str]:
     return {name: value for name, value in env.items() if not name.startswith("ANTHROPIC_")}
 
 
-@pytest.fixture
-def run_ingest(workspace):
-    """Run the real `ingest` command against the workspace, like a user would.
+def command_runner(workspace, name: str):
+    """Run one of the project's real commands against the workspace, like a
+    user would.
 
     The model is the scripted responder, and no credential reaches the
     command: a test can never call the real API.
@@ -369,10 +374,21 @@ def run_ingest(workspace):
             "ARCH_AGENT_SOURCES": str(workspace["sources"]),
             "ARCH_AGENT_DATA": str(workspace["data"]),
             "ARCH_AGENT_SCRIPT": str(workspace["script"]),
+            "ARCH_AGENT_REVIEW": str(workspace["review"]),
         }
-        ingest = Path(sys.executable).parent / "ingest"
+        command = Path(sys.executable).parent / name
         return subprocess.run(
-            [str(ingest), *args], env=env, capture_output=True, text=True
+            [str(command), *args], env=env, capture_output=True, text=True
         )
 
     return run
+
+
+@pytest.fixture
+def run_ingest(workspace):
+    return command_runner(workspace, "ingest")
+
+
+@pytest.fixture
+def run_review(workspace):
+    return command_runner(workspace, "review")

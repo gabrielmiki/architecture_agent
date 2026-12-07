@@ -45,6 +45,22 @@ _Avoid_: corpus, evidence library, KB
 The owner's check of what was extracted from one chapter against the chapter itself. Only items the owner approved, with their corrections, enter the knowledge base.
 _Avoid_: validation, approval
 
+**Verdict**:
+The owner's judgement of one item in a review: approved, rejected or corrected. It is stored with the item's content hash, so a later change to the item turns it back into something to check.
+_Avoid_: status, decision
+
+**Review state**:
+Where one item stands in its chapter's review: pending (no verdict yet), approved, corrected, rejected, or changed (its content differs from what the verdict judged, so it needs another look).
+_Avoid_: status
+
+**Correction**:
+The owner's wording for one text field of an item, which replaces the extracted wording in the approved output. The step files keep the model's words.
+_Avoid_: edit, fix
+
+**Approved output**:
+The items whose verdict is approved or corrected and that have not changed since, with corrections applied. It is the only thing later stages read from a chapter.
+_Avoid_: reviewed data, final output
+
 **Checklist**:
 The summary checklist that closes a chapter of a source, kept as rules for reviewing documentation.
 

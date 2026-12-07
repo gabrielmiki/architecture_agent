@@ -1,7 +1,9 @@
-"""The one place that says where the books are and where generated data goes.
+"""The one place that says where the books are, where generated data goes,
+and where the owner's review files live.
 
-Both paths can be overridden with environment variables (the tests do this).
-The books stay outside the repo; `data/` is inside it but gitignored.
+Each path can be overridden with an environment variable (the tests do this).
+The books stay outside the repo; `data/` is inside it but gitignored;
+`review/` is inside it and committed.
 """
 
 import os
@@ -29,6 +31,11 @@ def sources_path() -> Path:
 def data_path() -> Path:
     """Folder where every generated file goes (gitignored)."""
     return Path(os.environ.get("ARCH_AGENT_DATA", REPO_ROOT / "data"))
+
+
+def review_path() -> Path:
+    """Folder of the owner's review files (committed, unlike data/)."""
+    return Path(os.environ.get("ARCH_AGENT_REVIEW", REPO_ROOT / "review"))
 
 
 # The model the gateway calls.

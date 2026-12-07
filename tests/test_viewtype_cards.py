@@ -61,7 +61,7 @@ def test_review_page_shows_the_viewtype_card_with_its_quotes(workspace, run_inge
     lines = (workspace["data"] / "review" / "ch02.md").read_text().splitlines()
     assert "- Viewtype cards: 1 (0 failed quote check)" in lines
     cards = lines[lines.index("## Viewtype cards") :]
-    assert cards[cards.index("### viewtype:module Garden Views") + 2] == (
+    assert cards[cards.index("### viewtype:module Garden Views · pending") + 2] == (
         "**Elements**: Beds."
     )
     views = cards.index("**Relation to other views**: Shares a sheet with hedge views.")
