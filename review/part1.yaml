@@ -1,0 +1,36 @@
+concept:allocation-style:
+  hash: a32b066d3de2
+  verdict: approved
+concept:architecture-description-language:
+  hash: cf07690be253
+  verdict: approved
+concept:architecture-style:
+  hash: 199d62d28790
+  verdict: approved
+concept:component:
+  hash: 8f832cca7d13
+  verdict: approved
+concept:component-and-connector-style:
+  hash: 874d5d314383
+  verdict: approved
+concept:connector:
+  hash: c029c1332111
+  verdict: approved
+concept:element:
+  hash: 918bcff9b756
+  verdict: approved
+concept:module:
+  hash: 3177192f90b7
+  verdict: approved
+concept:module-style:
+  hash: 834db21b3b68
+  verdict: approved
+concept:property:
+  hash: 8fe735a7bbfc
+  verdict: approved
+concept:relation:
+  hash: 9874c4d548c3
+  verdict: approved
+concept:style-guide:
+  hash: 82ea5973697a
+  verdict: approved

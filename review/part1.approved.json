@@ -1,0 +1,184 @@
+{
+  "viewtype_cards": [],
+  "style_cards": [],
+  "concepts": [
+    {
+      "id": "concept:architecture-style",
+      "name": "architecture style",
+      "synonyms": [
+        "style"
+      ],
+      "definition": {
+        "text": "A reusable package of design decisions that architects use as the starting point of a design.",
+        "quote": "A most useful package of design decisions is the architecture style.",
+        "section_id": "section:I",
+        "check": "passed"
+      },
+      "sections": [
+        "section:I",
+        "section:I.2",
+        "section:I.3"
+      ]
+    },
+    {
+      "id": "concept:module",
+      "name": "module",
+      "synonyms": [],
+      "definition": {
+        "text": "An implementation unit that provides a coherent set of responsibilities; it may be a class, layer, aspect, or other decomposition of implementation.",
+        "quote": "A module is an implementation unit that provides a coherent set of responsibilities.",
+        "section_id": "section:I.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:I.1"
+      ]
+    },
+    {
+      "id": "concept:module-style",
+      "name": "module style",
+      "synonyms": [],
+      "definition": {
+        "text": "A style that introduces a specific set of module types and rules for how elements of those types may be combined.",
+        "quote": "A module style is a kind of style that introduces a specific set of module types and specifies rules about how elements of those types can be combined.",
+        "section_id": "section:I.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:I.1"
+      ]
+    },
+    {
+      "id": "concept:component",
+      "name": "component",
+      "synonyms": [],
+      "definition": {
+        "text": "One of the principal processing units of a system at runtime, such as a service, process, thread, filter, or repository.",
+        "quote": "A component is one of the principal processing units of the executing system.",
+        "section_id": "section:I.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:I.1"
+      ]
+    },
+    {
+      "id": "concept:connector",
+      "name": "connector",
+      "synonyms": [],
+      "definition": {
+        "text": "An interaction mechanism among components, such as pipes, queues, request/reply protocols, or invocation.",
+        "quote": "A connector is the interaction mechanism among components.",
+        "section_id": "section:I.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:I.1"
+      ]
+    },
+    {
+      "id": "concept:component-and-connector-style",
+      "name": "component-and-connector style",
+      "synonyms": [
+        "C&C style"
+      ],
+      "definition": {
+        "text": "A style that introduces component and connector types with combination rules, and is typically also associated with a computational model of how data and control flow.",
+        "quote": "A component-and-connector style is a kind of style that introduces a specific set of component and connector types and specifies rules about how elements of those types can be combined.",
+        "section_id": "section:I.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:I.1"
+      ]
+    },
+    {
+      "id": "concept:allocation-style",
+      "name": "allocation style",
+      "synonyms": [],
+      "definition": {
+        "text": "A style describing how software units are mapped to elements of the environment in which software is developed or executes.",
+        "quote": "An allocation style is a kind of style that describes the mapping of software units to elements of an environment in which the software is developed or executes.",
+        "section_id": "section:I.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:I.1",
+        "section:I.2"
+      ]
+    },
+    {
+      "id": "concept:style-guide",
+      "name": "style guide",
+      "synonyms": [],
+      "definition": {
+        "text": "The description of an architecture style that specifies its vocabulary of element and relation types and the rules for using that vocabulary.",
+        "quote": "A style guide is the description of an architecture style that specifies the vocabulary of design (sets of element and relationship types) and rules (sets of topological and semantic constraints) for how that vocabulary can be used.",
+        "section_id": "section:I.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:I.2"
+      ]
+    },
+    {
+      "id": "concept:element",
+      "name": "element",
+      "synonyms": [],
+      "definition": {
+        "text": "An architecture building block native to a style; it may be a module, a component or connector, or an environment element.",
+        "quote": "An element is an architecture building block native to the style.",
+        "section_id": "section:I.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:I.2"
+      ]
+    },
+    {
+      "id": "concept:relation",
+      "name": "relation",
+      "synonyms": [],
+      "definition": {
+        "text": "A definition of how elements cooperate to accomplish the system's work, including rules on how elements may be related.",
+        "quote": "A relation defines how elements cooperate to accomplish the work of the system.",
+        "section_id": "section:I.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:I.2"
+      ]
+    },
+    {
+      "id": "concept:property",
+      "name": "property",
+      "synonyms": [],
+      "definition": {
+        "text": "Additional information about elements and relations; the style names it and a view gives it values, often used for analysis of quality attributes.",
+        "quote": "A property contains additional information about elements and relations.",
+        "section_id": "section:I.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:I.2",
+        "section:I.3"
+      ]
+    },
+    {
+      "id": "concept:architecture-description-language",
+      "name": "architecture description language",
+      "synonyms": [
+        "ADL"
+      ],
+      "definition": {
+        "text": "A language, usually graphical, for representing software or system architecture with semantics enabling analysis and reasoning, often through tools.",
+        "quote": "An architecture description language is a language for representing a software and/or system architecture.",
+        "section_id": "section:I.4",
+        "check": "passed"
+      },
+      "sections": [
+        "section:I.4"
+      ]
+    }
+  ]
+}
