@@ -9,7 +9,7 @@ import re
 from architecture_agent.model import Page, Section, section_id
 
 
-# A line that may be a heading: "2.4.1 Overview", "P.3 Some Title".
+# A line that may be a heading: "2.4.1 Overview", "P.3 Some Title", "I.2 Examples".
 # The number has at least two parts and no dot after it ("2.24. A package"
 # is a figure caption); the title starts with a capital letter ("2.34 shows
 # an example" is a wrapped figure reference).
@@ -36,7 +36,8 @@ def in_introduction(sections: list[Section], bodies: list[list[str]]) -> bool:
 
 
 def build_sections(chapter_number: str, pages: list[Page]) -> list[Section]:
-    chapter_title = re.compile(rf"^{re.escape(chapter_number)}\. (.+)$")
+    # "2. A Tour of Some Module Styles", or "Part I. A Collection of ..."
+    chapter_title = re.compile(rf"^(?:Part )?{re.escape(chapter_number)}\. (.+)$")
     root = Section(
         id=section_id(chapter_number),
         number=chapter_number,

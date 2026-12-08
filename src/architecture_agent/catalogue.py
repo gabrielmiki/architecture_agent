@@ -35,9 +35,10 @@ def require_known_chapter(chapter: str) -> None:
 
 
 def chapter_number(chapter: str) -> str:
-    """The number the book gives the chapter: "2" for ch02, "P" for the prologue."""
+    """The number the book gives the chapter: "2" for ch02, "P" for the
+    prologue, "I" for Part I (its headings are numbered "I.1", "I.2", ...)."""
     require_known_chapter(chapter)
-    return CHAPTER_PREFIXES[chapter].removesuffix(". ")
+    return CHAPTER_PREFIXES[chapter].removesuffix(". ").removeprefix("Part ")
 
 
 def chapter_pdf(chapter: str) -> Path:
