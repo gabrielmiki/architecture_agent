@@ -9,12 +9,13 @@ defines, with a quote of the definition. Code then:
 - merges proposals that share a name: when one's name or synonym is
   another's name or synonym, they are the same concept.
 - gives a concept the name it already has in another chapter, so the
-  same concept has the same id (`concept:view`) everywhere. Those concepts
-  are also shown to the model, so a term that means the same under a
-  different name can be given the known name too.
+  same concept has the same id (`concept:view`) everywhere. That happens
+  only when this chapter calls it by that name too: another chapter's
+  synonyms are never matched, as they may mean something else here. Those
+  concepts are also shown to the model, so a term that means the same under
+  a different name can be given the known name, with its own as a synonym.
 
-The other chapters' files are not changed: a synonym new to them reaches
-them when they are ingested again.
+The other chapters' files are not changed.
 """
 
 from typing import NamedTuple
@@ -140,13 +141,20 @@ def merge_duplicates(proposed: list[ProposedConcept]) -> list[ProposedConcept]:
 
 
 def take_known_name(concept: ProposedConcept, known: list[Concept]) -> ProposedConcept:
-    """The concept under the name another chapter gave it, if one shares a
-    name with it. It keeps its own definition and sections, which are in
-    this chapter; the names of both become its synonyms."""
+    """The concept under the name another chapter gave it, when this chapter
+    calls it by that name too: its name or one of its synonyms is the other
+    concept's name.
+
+    Only the other concept's name is matched, never its synonyms: "view" may
+    be a synonym of "database view" there and mean something else here. The
+    concept keeps its own definition and sections, which are in this
+    chapter, and its synonyms are this chapter's other names for it."""
+    own_names = [concept["name"], *concept["synonyms"]]
     for other in known:
-        if names_of(other) & names_of(concept):
-            names = merge(other, concept)
-            return {**concept, "name": names["name"], "synonyms": names["synonyms"]}
+        for name in own_names:
+            if name_key(name) == name_key(other["name"]):
+                synonyms = [n for n in own_names if name_key(n) != name_key(name)]
+                return {**concept, "name": other["name"], "synonyms": synonyms}
     return concept
 
 

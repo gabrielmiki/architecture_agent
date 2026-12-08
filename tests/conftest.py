@@ -304,12 +304,12 @@ CH02_CONCEPTS = {
 }
 
 # The concepts the model proposes for Chapter 1. "hedgerow" is Chapter 2's
-# "hedge" under another name.
+# "hedge" under another name: the chapter calls it "hedge" too.
 CH01_CONCEPTS = {
     "concepts": [
         concept(
             "hedgerow",
-            ["hedgerows"],
+            ["hedgerows", "hedge"],
             "A hedge by a field.",
             "A hedgerow is a hedge along the edge of a field.",
             "1.1",

@@ -81,9 +81,9 @@ def test_a_concept_already_named_in_another_chapter_takes_that_name(
     assert result.returncode == 0, result.stderr
     concepts = read_step_file(workspace, "ch01", "08_checked_concepts.json")
     assert [concept["id"] for concept in concepts] == ["concept:hedge", "concept:lawn"]
-    # Chapter 2 named it "hedge", with "hedgerow" as a synonym: Chapter 1's
-    # "hedgerow" is the same concept. It keeps its own definition, quote
-    # and sections, which are in this chapter.
+    # Chapter 1 calls its "hedgerow" "hedge" too, the name Chapter 2 gave
+    # it: it is the same concept. It keeps its own definition, quote and
+    # sections, which are in this chapter.
     hedge = concepts[0]
     assert hedge["name"] == "hedge"
     assert hedge["synonyms"] == ["hedgerow", "hedgerows"]
@@ -144,6 +144,41 @@ def test_a_known_name_wins_over_the_chapters_own_first_name(workspace, run_inges
         "concept:bed",
         "concept:pond",
     ]
+    # Its synonyms are Chapter 2's own names for it, not Chapter 1's.
     hedgerow = concepts[0]
-    assert hedgerow["synonyms"] == ["hedgerows", "hedge"]
+    assert hedgerow["synonyms"] == ["hedge"]
     assert hedgerow["definition"]["quote"] == "A hedge is a row of bushes."
+
+
+def test_another_chapters_synonym_does_not_give_a_concept_its_name(
+    workspace, run_ingest
+):
+    # Chapter 2's "bed" has the synonym "garden bed". Chapter 1 defines
+    # "garden bed" in a sense of its own; another chapter's synonym may mean
+    # something else, so the concept keeps its own name and its own id.
+    run_ingest("ch02")
+    script = json.loads(workspace["script"].read_text())
+    script["concepts:ch01"]["output"]["concepts"].append(
+        {
+            "name": "garden bed",
+            "synonyms": [],
+            "definition": {
+                "text": "Where the gardener sleeps.",
+                "quote": "A garden bed is where the gardener sleeps.",
+                "section_id": "section:1.2",
+            },
+            "sections": ["section:1.2"],
+        }
+    )
+    workspace["script"].write_text(json.dumps(script))
+
+    result = run_ingest("ch01")
+
+    assert result.returncode == 0, result.stderr
+    concepts = read_step_file(workspace, "ch01", "07_concepts.json")
+    assert [concept["id"] for concept in concepts] == [
+        "concept:hedge",
+        "concept:lawn",
+        "concept:garden-bed",
+    ]
+    assert concepts[2]["synonyms"] == []
