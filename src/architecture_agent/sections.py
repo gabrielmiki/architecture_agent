@@ -43,9 +43,20 @@ def in_introduction(sections: list[Section], bodies: list[list[str]]) -> bool:
     return len(sections) == 1 and not bodies[0]
 
 
-def build_sections(chapter_number: str, pages: list[Page]) -> list[Section]:
+def continues_title(title: str, line: str, full_title: str | None) -> bool:
+    """True if the line is the next piece of a title that wrapped on the page."""
+    return full_title is not None and full_title.startswith(f"{title} {line}")
+
+
+def build_sections(
+    chapter_number: str, pages: list[Page], header_title: str | None = None
+) -> list[Section]:
+    """`header_title` is the title line as the browser header prints it, whole:
+    "Part I. A Collection of Software Architecture Styles". The page may wrap it."""
     # "2. A Tour of Some Module Styles", or "Part I. A Collection of ..."
     chapter_title = re.compile(rf"^(?:Part )?{re.escape(chapter_number)}\. (.+)$")
+    whole = chapter_title.match(header_title or "")
+    full_title = whole[1] if whole else None
     root = Section(
         id=section_id(chapter_number),
         number=chapter_number,
@@ -76,6 +87,8 @@ def build_sections(chapter_number: str, pages: list[Page]) -> list[Section]:
             bodies.append([])
         elif in_introduction(sections, bodies) and (title := chapter_title.match(line)):
             root["title"] = title[1]
+        elif in_introduction(sections, bodies) and continues_title(root["title"], line, full_title):
+            root["title"] += " " + line
         else:
             bodies[-1].append(line)
 

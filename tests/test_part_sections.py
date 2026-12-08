@@ -8,11 +8,13 @@ import json
 
 from conftest import write_fixture_pdf
 
-PART1_HEADER = "12/1/26, 10:57 AM Part I. A Made-Up Part | An Invented Book"
+# The title wraps on the page; the browser header holds it on one line.
+PART1_HEADER = "12/1/26, 10:57 AM Part I. A Made-Up Part About Gardens | An Invented Book"
 PART1_FOOTER = "https://example.com/library/view/invented-book/part01.html {page}/1"
 PART1_PAGES = [
     [
-        "Part I. A Made-Up Part",
+        "Part I. A Made-Up Part About",
+        "Gardens",
         "This part introduces the garden chapters.",
         "I.1 Three Kinds of Garden",
         "Gardens come in three kinds.",
@@ -60,7 +62,7 @@ def test_part_sections_are_numbered_with_the_roman_numeral(workspace, run_ingest
         for section in read_sections(workspace)
     ]
     assert tree == [
-        ("section:I", "A Made-Up Part", None),
+        ("section:I", "A Made-Up Part About Gardens", None),
         ("section:I.1", "Three Kinds of Garden", "section:I"),
         ("section:I.2", "A Guide for Explaining a Garden", "section:I"),
         ("section:I.3", "Examples", "section:I"),
