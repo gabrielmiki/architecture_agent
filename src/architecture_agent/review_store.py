@@ -24,6 +24,7 @@ from typing import Any, Literal, NotRequired, TypedDict
 import yaml
 
 from architecture_agent import step_files
+from architecture_agent.model import concept_id
 
 Verdict = Literal["approved", "rejected", "corrected"]
 VERDICTS: tuple[Verdict, ...] = ("approved", "rejected", "corrected")
@@ -156,7 +157,7 @@ def is_approved(state: State) -> bool:
 
 def approved_output(outputs: dict, review: Review) -> dict[str, list[Item]]:
     """The only items anything downstream may read, by kind."""
-    return {
+    approved = {
         kind: [
             with_corrections(item, review[item["id"]].get("corrections", {}))
             for item in outputs[name]
@@ -164,6 +165,15 @@ def approved_output(outputs: dict, review: Review) -> dict[str, list[Item]]:
         ]
         for kind, name in REVIEWED_FILES.items()
     }
+    approved["concepts"] = [with_id_of_its_name(c) for c in approved["concepts"]]
+    return approved
+
+
+def with_id_of_its_name(concept: Item) -> Item:
+    """A concept's id comes from its name. If the owner corrected the name,
+    to tell it apart from another chapter's concept of the same name, it
+    gets the new name's id. The review file keeps the id the pipeline gave."""
+    return {**concept, "id": concept_id(str(concept["name"]))}
 
 
 def key_in(container: Any, key: str) -> str | int | None:

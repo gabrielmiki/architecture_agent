@@ -121,6 +121,21 @@ def other_chapters_concepts(chapter: str) -> list[Concept]:
     return known
 
 
+def approved_elsewhere(chapter: str) -> dict[str, list[tuple[str, str]]]:
+    """The concepts other chapters had approved, for the review page:
+    concept id -> (chapter, definition), in chapter-id order.
+
+    Only approved ones: a concept another chapter has not approved may never
+    reach the knowledge base, so there is nothing to compare with yet."""
+    elsewhere: dict[str, list[tuple[str, str]]] = {}
+    for path in sorted((config.data_path() / "approved").glob("*.json")):
+        if path.stem != chapter:
+            for concept in json.loads(path.read_text())["concepts"]:
+                definition = concept["definition"]["text"]
+                elsewhere.setdefault(concept["id"], []).append((path.stem, definition))
+    return elsewhere
+
+
 def structure_outputs(chapter: str, outputs: dict, gateway: ModelGateway) -> dict:
     """Step 7's files: what the model writes about the chapter."""
     sections = outputs[step_files.SECTIONS_WITHOUT_CAPTIONS]
@@ -160,7 +175,14 @@ def write_review_outputs(chapter: str, outputs: dict) -> Path:
     committed = {kind: approved[kind] for kind in COMMITTED_KINDS}
     write_output(config.review_path(), f"{chapter}.approved.json", committed)
     states = item_states(reviewed_items(outputs), review)
-    return write_review_page(chapter, outputs, states, review, config.data_path() / "review")
+    return write_review_page(
+        chapter,
+        outputs,
+        states,
+        review,
+        approved_elsewhere(chapter),
+        config.data_path() / "review",
+    )
 
 
 class Step(NamedTuple):

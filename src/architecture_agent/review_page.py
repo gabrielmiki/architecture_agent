@@ -27,6 +27,9 @@ from architecture_agent.passages import WORD_LIMIT, word_count
 from architecture_agent.review_store import Review, State
 from architecture_agent.sections import heading_lookalikes
 
+# Concept id -> (chapter, definition) for each other chapter that approved it.
+Elsewhere = dict[str, list[tuple[str, str]]]
+
 
 def tree_line(section: Section) -> str:
     """One indented list item: "  - 2.1 Hedge Style (0 words)"."""
@@ -114,10 +117,14 @@ def card_block(heading: str, fields: dict[str, CardField]) -> list[str]:
     return lines
 
 
-def concept_block(concept: Concept, state: State) -> list[str]:
-    """One concept: synonyms, definition with its quote, the sections about it."""
+def concept_block(
+    concept: Concept, state: State, elsewhere: list[tuple[str, str]]
+) -> list[str]:
+    """One concept: synonyms, definition with its quote, the sections about it,
+    and the definition of each other chapter that approved the same id."""
     synonyms = ", ".join(concept["synonyms"]) or "none"
     sections = ", ".join(book_number(id) for id in concept["sections"])
+    also = [f"Also defined in {chapter}: {definition}" for chapter, definition in elsewhere]
     return [
         f"### {concept['id']} · {state}",
         "",
@@ -126,6 +133,7 @@ def concept_block(concept: Concept, state: State) -> list[str]:
         *field_lines("Definition", concept["definition"]),
         f"Sections: {sections}",
         "",
+        *(line for note in also for line in (note, "")),
     ]
 
 
@@ -155,19 +163,27 @@ def doubts(item: Mapping[str, Any]) -> list[str]:
     return reasons
 
 
-def needs_a_look(items: Sequence[Mapping[str, Any]], states: dict[str, State]) -> list[str]:
+def needs_a_look(
+    items: Sequence[Mapping[str, Any]], states: dict[str, State], elsewhere: Elsewhere
+) -> list[str]:
     """The items to check first: those changed since the owner's verdict, then
-    pending items the extraction warns about. Items already judged as they
-    are now are left out, warnings or not."""
+    pending items the extraction warns about or another chapter also defines.
+    Items already judged as they are now are left out, warnings or not."""
+
+    def reasons(item: Mapping[str, Any]) -> list[str]:
+        chapters = [chapter for chapter, _ in elsewhere.get(item["id"], [])]
+        also = [f"also defined in {', '.join(chapters)}"] if chapters else []
+        return doubts(item) + also
+
     changed = [
         f"- {item['id']} · changed: changed since the verdict"
         for item in items
         if states[item["id"]] == "changed"
     ]
     warned = [
-        f"- {item['id']} · pending: {', '.join(doubts(item))}"
+        f"- {item['id']} · pending: {', '.join(reasons(item))}"
         for item in items
-        if states[item["id"]] == "pending" and doubts(item)
+        if states[item["id"]] == "pending" and reasons(item)
     ]
     to_check = changed + warned
     if not to_check:
@@ -213,6 +229,7 @@ def render(
     dropped_concepts: list[ProposedConcept],
     states: dict[str, State],
     review: Review,
+    elsewhere: Elsewhere,
 ) -> str:
     total_words = sum(word_count(section["text"]) for section in sections)
     unmatched = [figure for figure in figures if not figure["image"]]
@@ -222,7 +239,7 @@ def render(
     lines = [
         f"# Review: {chapter}",
         "",
-        *needs_a_look(items, states),
+        *needs_a_look(items, states, elsewhere),
         "## Counts",
         "",
         f"- Sections: {len(sections)}",
@@ -320,10 +337,17 @@ def render(
         "Only terms the chapter defines. Concepts that share a name were merged,",
         "within the chapter and with the concepts of chapters already ingested.",
         "",
+        "A concept another chapter approved shows that chapter's definition.",
+        "Same meaning: approve it, and the knowledge base keeps both definitions.",
+        "Different meaning: give it a name of its own, which gives it its own id:",
+        f'`uv run review {chapter} correct <id> name "<new name>"`.',
+        "",
         *(
             line
             for concept in concepts
-            for line in concept_block(concept, states[concept["id"]])
+            for line in concept_block(
+                concept, states[concept["id"]], elsewhere.get(concept["id"], [])
+            )
         ),
         "## Concepts dropped",
         "",
@@ -350,10 +374,12 @@ def write_review_page(
     outputs: dict,
     states: dict[str, State],
     review: Review,
+    elsewhere: Elsewhere,
     review_folder: Path,
 ) -> Path:
     """Render the page from the step outputs, keyed by file name, the review
-    state of each item, and the owner's review file."""
+    state of each item, the owner's review file, and the concepts other
+    chapters approved."""
     review_folder.mkdir(parents=True, exist_ok=True)
     path = review_folder / f"{chapter}.md"
     sections = outputs[step_files.SECTIONS_WITHOUT_CAPTIONS]
@@ -370,6 +396,7 @@ def write_review_page(
         outputs[step_files.DROPPED_CONCEPTS],
         states,
         review,
+        elsewhere,
     )
     path.write_text(page)
     return path
