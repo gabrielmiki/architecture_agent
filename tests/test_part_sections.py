@@ -16,7 +16,9 @@ PART1_PAGES = [
         "This part introduces the garden chapters.",
         "I.1 Three Kinds of Garden",
         "Gardens come in three kinds.",
-        "I.2 A Guide for Each Garden",
+        # A heading that wraps: its title ends in "a", so the next line ends it.
+        "I.2 A Guide for Explaining a",
+        "Garden",
         "Each garden guide has the same outline:",
         # An outline box: numbered lines, not headings.
         "1. Overview. What the garden is.",
@@ -60,7 +62,7 @@ def test_part_sections_are_numbered_with_the_roman_numeral(workspace, run_ingest
     assert tree == [
         ("section:I", "A Made-Up Part", None),
         ("section:I.1", "Three Kinds of Garden", "section:I"),
-        ("section:I.2", "A Guide for Each Garden", "section:I"),
+        ("section:I.2", "A Guide for Explaining a Garden", "section:I"),
         ("section:I.3", "Examples", "section:I"),
     ]
 
@@ -70,6 +72,7 @@ def test_numbered_lines_in_a_part_stay_in_the_text(workspace, run_ingest):
 
     by_id = {section["id"]: section for section in read_sections(workspace)}
     assert by_id["section:I"]["text"] == "This part introduces the garden chapters."
+    assert by_id["section:I.2"]["text"].startswith("Each garden guide")
     assert by_id["section:I.2"]["text"].endswith(
         "1. Overview. What the garden is.\n"
         "2. Element types, relation types, and properties."

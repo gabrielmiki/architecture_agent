@@ -15,6 +15,14 @@ from architecture_agent.model import Page, Section, section_id
 # an example" is a wrapped figure reference).
 HEADING = re.compile(r"^(\w+(?:\.\d+)+) ([A-Z].*)$")
 
+# A title never ends in one of these words, so a heading that does has
+# wrapped: "I.2 Style Guides: ... for Explaining a" / "Style".
+UNFINISHED_ENDINGS = {"a", "an", "and", "for", "in", "of", "on", "or", "the", "to", "with"}
+
+
+def is_unfinished(title: str) -> bool:
+    return title.split()[-1] in UNFINISHED_ENDINGS
+
 
 def next_numbers(number: str) -> set[str]:
     """The numbers a heading may have if it follows heading `number`.
@@ -51,7 +59,9 @@ def build_sections(chapter_number: str, pages: list[Page]) -> list[Section]:
     lines = [line for page in pages for line in page["text"].splitlines()]
     for line in lines:
         heading = HEADING.match(line)
-        if heading and heading[1] in next_numbers(sections[-1]["number"]):
+        if len(sections) > 1 and not bodies[-1] and is_unfinished(sections[-1]["title"]):
+            sections[-1]["title"] += " " + line  # the wrapped end of the heading
+        elif heading and heading[1] in next_numbers(sections[-1]["number"]):
             number, title = heading.groups()
             parent = number.rsplit(".", 1)[0]
             sections.append(
