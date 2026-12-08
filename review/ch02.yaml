@@ -1,0 +1,294 @@
+checklist:ch02:
+  hash: 4fa81463ee03
+  verdict: approved
+concept:advice:
+  hash: fc50c8106baf
+  verdict: approved
+concept:aggregation:
+  hash: 2b5d82e79589
+  verdict: approved
+concept:aspect:
+  hash: 15fefe2c844c
+  verdict: approved
+concept:aspect-oriented-programming:
+  hash: a9cee0f43e4e
+  verdict: approved
+concept:aspects-style:
+  hash: 4862ae71e064
+  verdict: approved
+concept:conceptual-data-model:
+  hash: 0885a55b237e
+  verdict: approved
+concept:crosscuts-relation:
+  hash: ab95655b062d
+  verdict: approved
+concept:crud-matrix:
+  hash: 847084c2ecbd
+  verdict: approved
+concept:data-integrity:
+  hash: 9a2817c4168b
+  verdict: approved
+concept:data-model:
+  hash: 7c7ab0a1dea0
+  verdict: approved
+concept:database-view:
+  hash: 84245191249a
+  verdict: approved
+concept:decomposition-style:
+  hash: 23a68f64a75c
+  verdict: approved
+concept:dependency-structure-matrix:
+  hash: 8259e469713f
+  verdict: approved
+concept:generalization-style:
+  hash: b3394f15a08c
+  verdict: approved
+concept:identifying-relationship:
+  hash: 335ed8cd2fd8
+  verdict: approved
+concept:join-point:
+  hash: ba32b25f55ea
+  verdict: approved
+concept:layer:
+  hash: 8e1b4a4f1478
+  verdict: approved
+concept:layer-bridging:
+  hash: a15aa41dba4f
+  verdict: approved
+concept:logical-data-model:
+  hash: 3cc7f90d2066
+  verdict: approved
+concept:materialized-view:
+  hash: 16093e8e3b40
+  verdict: approved
+concept:normalization:
+  hash: 6fb8d079931e
+  verdict: approved
+concept:object-relational-impedance-mismatch:
+  hash: 5fe6d8f5a800
+  verdict: approved
+concept:physical-data-model:
+  hash: a6df56303263
+  verdict: approved
+concept:pointcut-specification:
+  hash: 5bfbb3ad9864
+  verdict: approved
+concept:slice:
+  hash: cc235c4bf6b9
+  verdict: approved
+concept:subsystem:
+  hash: 12852d232990
+  verdict: approved
+concept:trigger:
+  hash: 452dc978c303
+  verdict: approved
+concept:uses-relation:
+  hash: 4aedbdcdc716
+  verdict: approved
+concept:uses-style:
+  hash: 03eccf44ba47
+  verdict: approved
+concept:virtual-machine:
+  hash: a8a6525d5898
+  verdict: approved
+concept:weak-entity:
+  hash: 513973afbc1b
+  verdict: approved
+concept:weaving:
+  hash: 845c0cbe4ce6
+  verdict: approved
+fig:2.1:
+  hash: 85e691e41ab7
+  verdict: approved
+fig:2.10:
+  hash: b416486e1e66
+  verdict: approved
+fig:2.11:
+  hash: 9c3f05060ac3
+  verdict: approved
+fig:2.12:
+  hash: e24293ffc57b
+  verdict: approved
+fig:2.13:
+  hash: 8c780ce5c7a7
+  verdict: approved
+fig:2.14:
+  hash: b4f85aeb94b0
+  verdict: approved
+fig:2.15:
+  hash: dea226dc67c4
+  verdict: approved
+fig:2.16:
+  hash: 0502f11b7f00
+  verdict: approved
+fig:2.17:
+  hash: 3f53e0f8842c
+  verdict: approved
+fig:2.18:
+  hash: 5730b615d97c
+  verdict: approved
+fig:2.19:
+  hash: 50cb88674708
+  verdict: approved
+fig:2.2:
+  hash: 22604379c430
+  verdict: approved
+fig:2.20:
+  hash: 2bf8e6ed40b4
+  verdict: approved
+fig:2.21:
+  hash: e85ec63c75d6
+  verdict: approved
+fig:2.22:
+  hash: 0dd73355884c
+  verdict: approved
+fig:2.23:
+  hash: 5304aa700e71
+  verdict: approved
+fig:2.24:
+  hash: a2d5ffd76dbe
+  verdict: approved
+fig:2.25:
+  hash: b983fadabb3f
+  verdict: approved
+fig:2.26:
+  hash: c22ba32588f6
+  verdict: approved
+fig:2.27:
+  hash: c4d5ecdc1865
+  verdict: approved
+fig:2.28:
+  hash: c3cea6a5ad23
+  verdict: approved
+fig:2.29:
+  hash: f7baa74d8400
+  verdict: approved
+fig:2.3:
+  hash: ebd629214e57
+  verdict: approved
+fig:2.30:
+  hash: eb1a9d59f773
+  verdict: approved
+fig:2.31:
+  hash: 906ff25fa3e1
+  verdict: approved
+fig:2.32:
+  hash: b42d1d5ff7a1
+  verdict: approved
+fig:2.33:
+  hash: 1e8531db86b5
+  verdict: approved
+fig:2.34:
+  hash: a2ecb8ec2543
+  verdict: approved
+fig:2.35:
+  hash: 54a560312339
+  verdict: approved
+fig:2.36:
+  hash: 3e747972f2c5
+  verdict: approved
+fig:2.37:
+  hash: 19433f58df63
+  verdict: approved
+fig:2.38:
+  hash: df6f12fe49f2
+  verdict: approved
+fig:2.39:
+  hash: 793aa24dd8c1
+  verdict: approved
+fig:2.4:
+  hash: b65fbe77a14c
+  verdict: approved
+fig:2.40:
+  hash: f0b1ef57b996
+  verdict: approved
+fig:2.41:
+  hash: 85353b7478a0
+  verdict: approved
+fig:2.42:
+  hash: e55f9cbc027e
+  verdict: approved
+fig:2.43:
+  hash: 983c22edf713
+  verdict: approved
+fig:2.44:
+  hash: e9fe6e61a479
+  verdict: approved
+fig:2.45:
+  hash: a568888efd2c
+  verdict: approved
+fig:2.46:
+  hash: f9b8e0289539
+  verdict: approved
+fig:2.5:
+  hash: fc3032cedb46
+  verdict: approved
+fig:2.6:
+  hash: 14717876c19c
+  verdict: approved
+fig:2.7:
+  hash: 712b158b8961
+  verdict: approved
+fig:2.8:
+  hash: 514a9e7332fb
+  verdict: approved
+fig:2.9:
+  hash: 162775e1779d
+  verdict: approved
+question:ch02:1:
+  hash: 60620ce83e2f
+  verdict: approved
+question:ch02:2:
+  hash: c6b484639ac2
+  verdict: approved
+question:ch02:3:
+  hash: 259ff2d44df0
+  verdict: approved
+question:ch02:4:
+  hash: 00337689b598
+  verdict: approved
+question:ch02:5:
+  hash: cd46806b622f
+  verdict: approved
+question:ch02:6:
+  hash: f0acc98d6771
+  verdict: approved
+question:ch02:7:
+  hash: f14a138940ad
+  verdict: approved
+style:2.1:
+  hash: a583ec70df5b
+  verdict: approved
+style:2.2:
+  hash: d6df92453d42
+  verdict: approved
+style:2.3:
+  hash: e58837c6b9ab
+  verdict: approved
+style:2.4:
+  hash: 6baadb9c5c97
+  verdict: approved
+style:2.5:
+  hash: d278e34efa0b
+  verdict: approved
+style:2.6:
+  hash: c181b58e311e
+  verdict: approved
+table:2.1:
+  hash: 1f1c5ea6310a
+  verdict: approved
+table:2.2:
+  hash: fc6fa701aab0
+  verdict: approved
+table:2.3:
+  hash: e73524ec013d
+  verdict: approved
+table:2.4:
+  hash: 62ca0be32165
+  verdict: approved
+table:2.5:
+  hash: 691d20443232
+  verdict: approved
+table:2.6:
+  hash: 8b5b5c98ea55
+  verdict: approved

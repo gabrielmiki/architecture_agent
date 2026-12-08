@@ -1,0 +1,759 @@
+{
+  "viewtype_cards": [],
+  "style_cards": [
+    {
+      "id": "style:2.1",
+      "name": "Decomposition Style",
+      "viewtype_id": "viewtype:module",
+      "section_id": "section:2.1",
+      "fields": {
+        "elements": {
+          "text": "The style's elements are modules, and modules that aggregate other modules may be called subsystems.",
+          "quote": "Elements of the decomposition style are modules, as described in Section\n1.2.",
+          "section_id": "section:2.1.2",
+          "check": "passed"
+        },
+        "relations": {
+          "text": "The key relation is decomposition, a kind of is-part-of relation, constrained so that a module belongs to at most one aggregate.",
+          "quote": "has as its primary constraint the guarantee that an\nelement can be a part of at most one aggregate.",
+          "section_id": "section:2.1.2",
+          "check": "passed"
+        },
+        "properties": {
+          "text": "A property the style highlights is the visibility of submodules: whether they are seen only inside their parent or by other modules too. It can be given in the element catalog or shown graphically.",
+          "quote": "The module decomposition may define whether the submodules are visible within only the aggregate module—the parent—or also to other modules.",
+          "section_id": "section:2.1.2",
+          "check": "passed"
+        },
+        "purpose": {
+          "text": "It breaks a system's responsibilities into manageable pieces that are progressively refined, which helps design work, learning and navigation by newcomers, and serves as input to work assignment. It supports only partial change impact analysis because it omits many dependencies.",
+          "quote": "A decomposition view presents the responsibilities of a system in intellectually manageable pieces that are refined to convey more and more details.",
+          "section_id": "section:2.1.3",
+          "check": "passed"
+        },
+        "notations": {
+          "text": "Informally, modules are drawn as nested named boxes or listed with indentation. In UML they are packages, with classes for the leaves, shown either nested or across a series of diagrams.",
+          "quote": "modules in the decomposition style are usually depicted as named boxes that contain other named boxes.",
+          "section_id": "section:2.1.4",
+          "check": "passed"
+        },
+        "relation_to_other_styles": {
+          "text": "A decomposition view can be mapped many-to-many to component-and-connector views, linking code structures to runtime structures. It is also closely tied to the work assignment style, which assigns the resulting modules to teams.",
+          "quote": "The decomposition style is closely related to the work assignment style, a\nkind of allocation style.",
+          "section_id": "section:2.1.5",
+          "check": "passed"
+        }
+      }
+    },
+    {
+      "id": "style:2.2",
+      "name": "Uses Style",
+      "viewtype_id": "viewtype:module",
+      "section_id": "section:2.2",
+      "fields": {
+        "elements": {
+          "text": "The elements of the uses style are modules, the same implementation units used in other module styles. Submodules may be shown when finer granularity is needed to define subsets.",
+          "quote": "The elements of this style are the modules as described in Section 1.2.",
+          "section_id": "section:2.2.2",
+          "check": "passed"
+        },
+        "relations": {
+          "text": "The only relation is uses, a specialization of depends-on. One module uses another when its own correct functioning requires the other's correct implementation.",
+          "quote": "We define a specialization of the depends-on relation to be the uses relation",
+          "section_id": "section:2.2.2",
+          "check": "passed"
+        },
+        "properties": {
+          "text": "The book's table of properties is not reproduced in these sections, and no named properties are listed. The closest statement says the supporting documentation defines the elements, while the primary presentation only names them.",
+          "quote": "Like most primary presentations, this one names only the elements; they are defined in the view’s supporting documentation (not shown here).",
+          "section_id": "section:2.2.6",
+          "check": "passed"
+        },
+        "purpose": {
+          "text": "The style supports planning incremental development, building system subsets and extensions, debugging and testing, and judging the impact of changes. It also helps control dependencies so that modifiability does not degrade.",
+          "quote": "This style is useful for planning incremental development, system extensions and subsets, debugging and testing, and gauging the effects of specific changes.",
+          "section_id": "section:2.2.3",
+          "check": "passed"
+        },
+        "notations": {
+          "text": "Informally, uses can be a two-column table or a box-and-line diagram with a key. Semiformally, it can be UML packages with a use-stereotyped dependency, or a dependency structure matrix.",
+          "quote": "The uses relation can be documented as a two-column table, with using elements on the left and the elements they use listed on the right.",
+          "section_id": "section:2.2.4",
+          "check": "passed"
+        },
+        "relation_to_other_styles": {
+          "text": "Uses works together with the layered style: the coarse allowed-to-use rules come first, and the uses view emerges once implementation choices are made. It must also stay consistent with decomposition, so uses relations on an aggregate map to its submodules.",
+          "quote": "The uses style also goes hand in hand with the layered style, with its allowed-to-use relation.",
+          "section_id": "section:2.2.5",
+          "check": "passed"
+        }
+      }
+    },
+    {
+      "id": "style:2.3",
+      "name": "Generalization Style",
+      "viewtype_id": "viewtype:module",
+      "section_id": "section:2.3",
+      "fields": {
+        "elements": {
+          "text": "The only kind of element is the module, which may be abstract, meaning it lacks a complete implementation. Modules take part as ancestors or descendants, i.e. parents and children.",
+          "quote": "The element of the generalization style is the module; the relation is generalization, which is the is-a relation",
+          "section_id": "section:2.3.2",
+          "check": "passed"
+        },
+        "relations": {
+          "text": "The relation is generalization (is-a): a parent module is the general version and its children are specializations. It can mean inheriting an interface, an implementation, or both, and cycles are forbidden.",
+          "quote": "Cycles are not allowed.",
+          "section_id": "section:2.3.2",
+          "check": "passed"
+        },
+        "properties": {
+          "text": "The book gives no formal property list, but notes that modules can be abstract and that children of an abstract module must supply the missing implementations or be abstract themselves.",
+          "quote": "Modules that are children of an abstract module need to provide the necessary implementations or else they should be abstract as well.",
+          "section_id": "section:2.3.2",
+          "check": "passed"
+        },
+        "purpose": {
+          "text": "It supports extension and evolution by placing commonalities in parents and variations in children. It also serves object-oriented design, local change, and reuse.",
+          "quote": "The generalization style is the predominant means for expressing an inheritance-based, object-oriented design for a system.",
+          "section_id": "section:2.3.3",
+          "check": "passed"
+        },
+        "notations": {
+          "text": "UML is the notation described, with modules drawn as classes or interfaces. It has basic notation for class or interface inheritance and for interface realization.",
+          "quote": "Modules are typically shown as classes or interfaces.",
+          "section_id": "section:2.3.4",
+          "check": "passed"
+        },
+        "relation_to_other_styles": {
+          "text": "Generalization complements other module relations and often appears in module views with uses relations and package decompositions. For complex hierarchies, a separate inheritance diagram is advised. It also differs from decomposition in how parent and child are used.",
+          "quote": "it is useful to show inheritance relationships in a diagram separate from other types of relationships.",
+          "section_id": "section:2.3.5",
+          "check": "passed"
+        }
+      }
+    },
+    {
+      "id": "style:2.4",
+      "name": "Layered Style",
+      "viewtype_id": "viewtype:module",
+      "section_id": "section:2.4",
+      "fields": {
+        "elements": {
+          "text": "The only kind of element is the layer, a cohesive group of modules that offers a set of services through an interface. The modules inside can be of any kind, such as Web services, assembly subroutines or shared data.",
+          "quote": "The elements of a layered view are layers.",
+          "section_id": "section:2.4.2",
+          "check": "passed"
+        },
+        "relations": {
+          "text": "Layers are tied together by a single relation, allowed to use, which must be strictly ordered and so unidirectional. Usage may not run upward without restriction, though documented exceptions such as layer bridging are tolerated.",
+          "quote": "The relation among layers is allowed to use.",
+          "section_id": "section:2.4.2",
+          "check": "passed"
+        },
+        "properties": {
+          "text": "Each layer should be documented with its contents, with every module assigned to exactly one layer, and with the software it is permitted to use, including any exceptions. The rationale for the partitioning should also be recorded.",
+          "quote": "Each module\nshould be assigned to exactly one layer.",
+          "section_id": "section:2.4.2",
+          "check": "passed"
+        },
+        "purpose": {
+          "text": "Layering supports modifiability and portability by applying information hiding, so changes to a lower layer stay behind its interface. It also helps with blueprinting, communication, work assignment and change-impact analysis.",
+          "quote": "Layers help to bring quality attributes of modifiability and portability to a\nsoftware system.",
+          "section_id": "section:2.4.3",
+          "check": "passed"
+        },
+        "notations": {
+          "text": "Layers are usually drawn as a stack of boxes in which adjacency shows allowed-to-use, read from the top down. Variants include segmented layers, concentric rings, sidecar layers, size and color coding (explained in a key), and UML stereotyped packages.",
+          "quote": "Layers are almost always drawn as a stack of boxes.",
+          "section_id": "section:2.4.4",
+          "check": "passed"
+        },
+        "relation_to_other_styles": {
+          "text": "Layers are often mistaken for decomposition modules, which rarely map one-to-one onto them, and for tiers, which are runtime components in a component-and-connector style. They correspond closely to the uses style, whose actual uses relations must not violate the allowed-to-use relation.",
+          "quote": "Layers are not tiers.",
+          "section_id": "section:2.4.5",
+          "check": "passed"
+        }
+      }
+    },
+    {
+      "id": "style:2.5",
+      "name": "Aspects Style",
+      "viewtype_id": "viewtype:module",
+      "section_id": "section:2.5",
+      "fields": {
+        "elements": {
+          "text": "The style has a single kind of element, the aspect module, a special kind of module from AOP that holds crosscutting code which affects other specific modules.",
+          "quote": "The elements in the aspects style are aspect modules.",
+          "section_id": "section:2.5.2",
+          "check": "passed"
+        },
+        "relations": {
+          "text": "The main relation is crosscuts, which links an aspect to each module its crosscutting functionality affects.",
+          "quote": "An aspect crosscuts a module if the aspect contains crosscutting functionality that will affect the module.",
+          "section_id": "section:2.5.2",
+          "check": "passed"
+        },
+        "properties": {
+          "text": "Aspects carry whatever properties ordinary modules have, and may also have a pointcut specification naming the target modules they affect.",
+          "quote": "An aspect may contain the same properties of\na regular module.",
+          "section_id": "section:2.5.2",
+          "check": "passed"
+        },
+        "purpose": {
+          "text": "The style models how crosscutting concerns are implemented, keeping them apart from business logic to make the system easier to modify through better modularity.",
+          "quote": "It promotes modifiability by increasing modularity and avoiding the tangling of crosscutting functionality and business domain\nfunctionality.",
+          "section_id": "section:2.5.3",
+          "check": "passed"
+        },
+        "notations": {
+          "text": "UML is a common choice, showing aspects as stereotyped classes in a class diagram. The crosscut relation is best left out of the diagram and described in a comment on the aspect, because drawing every line would not scale.",
+          "quote": "In UML aspect modules are usually represented\nas stereotyped classes in a class diagram",
+          "section_id": "section:2.5.4",
+          "check": "passed"
+        },
+        "relation_to_other_styles": {
+          "text": "Because aspects can inherit from one another, the aspects style can be combined with the generalization style to show a hierarchy of aspects.",
+          "quote": "The aspects style may be combined\nwith the generalization style when we want to show a hierarchy of\naspects.",
+          "section_id": "section:2.5.5",
+          "check": "passed"
+        }
+      }
+    },
+    {
+      "id": "style:2.6",
+      "name": "Data Model",
+      "viewtype_id": "viewtype:module",
+      "section_id": "section:2.6",
+      "fields": {
+        "elements": {
+          "text": "The style's elements are data entities, meaning any distinguishable object whose information must be stored or represented in the system, such as Account or Customer.",
+          "quote": "The elements in a data model are called data entities or simply entities.",
+          "section_id": "section:2.6.2",
+          "check": "passed"
+        },
+        "relations": {
+          "text": "Three kinds of relations link entities: relationships (logical associations with cardinality), generalization/specialization (is-a), and aggregation, which is seldom used in practice.",
+          "quote": "There are three types of relations found in data models:",
+          "section_id": "section:2.6.2",
+          "check": "passed"
+        },
+        "properties": {
+          "text": "Entities carry a name, description, attributes (with type, size and required flag), primary key, weak/dependent status, constraints, access rules and expected volume. Physical models add platform-specific properties such as indexes, encryption, views and triggers.",
+          "quote": "Whether an entity is weak. A weak entity, also known as a dependent entity, depends on the existence of another entity to exist.",
+          "section_id": "section:2.6.2",
+          "check": "passed"
+        },
+        "purpose": {
+          "text": "The data model aids stakeholder communication in analysis, but mainly serves as the blueprint for implementing data entities such as a relational database. It also supports performance tuning, modifiability analysis and data integrity.",
+          "quote": "But foremost, the data model is the blueprint for the implementation of the data entities, for example, in a relational database.",
+          "section_id": "section:2.6.3",
+          "check": "passed"
+        },
+        "notations": {
+          "text": "Views are drawn with informal or semiformal graphical notations: Chen ERD, crow's foot ERD, IDEF1X, or UML class diagrams. Crow's foot and UML are the most widely used and tool-supported.",
+          "quote": "Crow’s foot and UML class diagrams are more widely used in industry and more commonly supported by tools.",
+          "section_id": "section:2.6.4",
+          "check": "passed"
+        },
+        "relation_to_other_styles": {
+          "text": "Data entities map to modules (often persisted classes, bridged by ORM tools) in module views, and to components or use cases in other views, which can be recorded in tables or CRUD matrices. The model is deployed to data stores shown in shared-data views, and deployment views show which machines hold them.",
+          "quote": "The entities in the data model are intrinsically connected to some of the modules in other module views",
+          "section_id": "section:2.6.5",
+          "check": "passed"
+        }
+      }
+    }
+  ],
+  "concepts": [
+    {
+      "id": "concept:decomposition-style",
+      "name": "decomposition style",
+      "synonyms": [],
+      "definition": {
+        "text": "A module style that focuses on the is-part-of relation, showing how code is organized into modules and submodules and how responsibilities are partitioned among them.",
+        "quote": "By taking the elements and the properties of module views and focusing on the is-part-of relation, we get the decomposition style.",
+        "section_id": "section:2.1.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.1.1",
+        "section:2.1.2",
+        "section:2.1.3"
+      ]
+    },
+    {
+      "id": "concept:subsystem",
+      "name": "subsystem",
+      "synonyms": [],
+      "definition": {
+        "text": "An aggregated module that carries out a functionally cohesive part of the system's mission, can run more or less independently, and can be developed and deployed incrementally.",
+        "quote": "When documenting a module view of a system, you may choose to identify certain aggregated modules as subsystems.",
+        "section_id": "section:2.1.6",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.1.2",
+        "section:2.1.6"
+      ]
+    },
+    {
+      "id": "concept:slice",
+      "name": "slice",
+      "synonyms": [
+        "vertical slice"
+      ],
+      "definition": {
+        "text": "In a layered design, the subset of a system made of one segment of the top layer plus the lower-layer segments it needs.",
+        "quote": "A subset of the system formed in this way is often called a slice, or a vertical slice.",
+        "section_id": "section:2.1.6",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.1.6"
+      ]
+    },
+    {
+      "id": "concept:uses-style",
+      "name": "uses style",
+      "synonyms": [],
+      "definition": {
+        "text": "A module style obtained by specializing the depends-on relation to uses, showing which modules rely on the correctness of which others.",
+        "quote": "The uses style results when the depends-on relation is specialized to uses.",
+        "section_id": "section:2.2.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.2.1",
+        "section:2.2.2",
+        "section:2.2.3"
+      ]
+    },
+    {
+      "id": "concept:uses-relation",
+      "name": "uses relation",
+      "synonyms": [
+        "uses"
+      ],
+      "definition": {
+        "text": "A specialization of depends-on in which one module needs the correct implementation of another to function correctly; it differs from calls or includes.",
+        "quote": "We define a specialization of the depends-on relation to be the uses relation, whereby one module requires the correct implementation of another module for its own correct functioning.",
+        "section_id": "section:2.2.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.2.1",
+        "section:2.2.2",
+        "section:2.2.6"
+      ]
+    },
+    {
+      "id": "concept:dependency-structure-matrix",
+      "name": "dependency structure matrix",
+      "synonyms": [
+        "DSM"
+      ],
+      "definition": {
+        "text": "A square matrix representation of a directed graph of modules, used to document uses relations, where a marked cell shows that one module depends on another.",
+        "quote": "A DSM is the matrix representation of a directed graph.",
+        "section_id": "section:2.2.4",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.2.4",
+        "section:2.4.6"
+      ]
+    },
+    {
+      "id": "concept:generalization-style",
+      "name": "generalization style",
+      "synonyms": [],
+      "definition": {
+        "text": "A module style based on the is-a relation, in which parent modules hold commonalities and child modules hold variations.",
+        "quote": "The generalization style results when the is-a relation is employed.",
+        "section_id": "section:2.3.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.3.1",
+        "section:2.3.2",
+        "section:2.3.3"
+      ]
+    },
+    {
+      "id": "concept:layer",
+      "name": "layer",
+      "synonyms": [],
+      "definition": {
+        "text": "A grouping of modules that together provide a cohesive set of services to other layers, related to other layers by a strict ordering.",
+        "quote": "A layer is a grouping of modules that together offer a cohesive set of services to other layers.",
+        "section_id": "section:2.4.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.4.1",
+        "section:2.4.2",
+        "section:2.4.3"
+      ]
+    },
+    {
+      "id": "concept:layer-bridging",
+      "name": "layer bridging",
+      "synonyms": [],
+      "definition": {
+        "text": "A higher layer using modules of a lower layer that is not the next one down; many instances indicate poor structure.",
+        "quote": "The case of software in a higher layer using modules in a lower layer that is not just the next lower layer is called layer bridging.",
+        "section_id": "section:2.4.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.4.1"
+      ]
+    },
+    {
+      "id": "concept:virtual-machine",
+      "name": "virtual machine",
+      "synonyms": [
+        "abstract machine"
+      ],
+      "definition": {
+        "text": "A collection of modules forming an isolated, cohesive set of services that can execute programs, such as an interpreter or operating system.",
+        "quote": "A virtual machine, sometimes called an abstract machine, is a collection of modules that form an isolated, cohesive set of services that can execute programs.",
+        "section_id": "section:2.4.6",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.4.2",
+        "section:2.4.6"
+      ]
+    },
+    {
+      "id": "concept:aspects-style",
+      "name": "aspects style",
+      "synonyms": [],
+      "definition": {
+        "text": "A module style that isolates the modules responsible for crosscutting concerns.",
+        "quote": "The aspects style is a module style used to isolate in the architecture the modules responsible for crosscutting concerns.",
+        "section_id": "section:2.5.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.5.1",
+        "section:2.5.2",
+        "section:2.5.3"
+      ]
+    },
+    {
+      "id": "concept:aspect",
+      "name": "aspect",
+      "synonyms": [],
+      "definition": {
+        "text": "A special kind of module, taken from aspect-oriented programming, that holds crosscutting functionality affecting other modules.",
+        "quote": "These modules are called aspects, based on the terminology introduced by aspect-oriented programming (AOP).",
+        "section_id": "section:2.5.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.5.1",
+        "section:2.5.2",
+        "section:2.5.6"
+      ]
+    },
+    {
+      "id": "concept:crosscuts-relation",
+      "name": "crosscuts relation",
+      "synonyms": [
+        "crosscut"
+      ],
+      "definition": {
+        "text": "The relation of the aspects style: an aspect crosscuts a module when its crosscutting functionality affects that module.",
+        "quote": "An aspect crosscuts a module if the aspect contains crosscutting functionality that will affect the module.",
+        "section_id": "section:2.5.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.5.2",
+        "section:2.5.4"
+      ]
+    },
+    {
+      "id": "concept:pointcut-specification",
+      "name": "pointcut specification",
+      "synonyms": [],
+      "definition": {
+        "text": "An aspect property that declares which target modules or join points the aspect affects.",
+        "quote": "In addition, it may contain a property that describes what target modules are affected by that aspect; in AOP terms, this property is called pointcut specification.",
+        "section_id": "section:2.5.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.5.2",
+        "section:2.5.6"
+      ]
+    },
+    {
+      "id": "concept:aspect-oriented-programming",
+      "name": "aspect-oriented programming",
+      "synonyms": [
+        "AOP"
+      ],
+      "definition": {
+        "text": "An implementation paradigm that complements object-oriented programming and makes it easier to implement crosscutting concerns in separate modules.",
+        "quote": "Aspect-oriented programming is an evolutionary implementation paradigm that complements object-oriented programming and facilitates the implementation of crosscutting concerns.",
+        "section_id": "section:2.5.6",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.5.6"
+      ]
+    },
+    {
+      "id": "concept:advice",
+      "name": "advice",
+      "synonyms": [],
+      "definition": {
+        "text": "The part of an aspect containing the code for the crosscutting concern, which is injected into target classes.",
+        "quote": "Advices contain the code for the crosscutting concerns.",
+        "section_id": "section:2.5.6",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.5.6"
+      ]
+    },
+    {
+      "id": "concept:join-point",
+      "name": "join point",
+      "synonyms": [],
+      "definition": {
+        "text": "A point in the target classes at which advice code is injected, selected through pointcut specifications.",
+        "quote": "Such code will be injected at certain points (called join points) of the classes through a process called weaving, carried on by the AOP compiler.",
+        "section_id": "section:2.5.6",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.5.6"
+      ]
+    },
+    {
+      "id": "concept:weaving",
+      "name": "weaving",
+      "synonyms": [],
+      "definition": {
+        "text": "The process, carried out by the AOP compiler, of injecting advice code into the target classes at join points.",
+        "quote": "Such code will be injected at certain points (called join points) of the classes through a process called weaving, carried on by the AOP compiler.",
+        "section_id": "section:2.5.6",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.5.6"
+      ]
+    },
+    {
+      "id": "concept:data-model",
+      "name": "data model",
+      "synonyms": [],
+      "definition": {
+        "text": "The result of data modeling, describing the static structure of information as data entities and the relationships among them.",
+        "quote": "The output of this activity is the data model, which describes the static information structure in terms of data entities and their relationships.",
+        "section_id": "section:2.6.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.6.1",
+        "section:2.6.3"
+      ]
+    },
+    {
+      "id": "concept:conceptual-data-model",
+      "name": "conceptual data model",
+      "synonyms": [],
+      "definition": {
+        "text": "A data model that ignores implementation details and concentrates on entities and relationships as seen in the problem domain.",
+        "quote": "The conceptual data model abstracts implementation details and focuses on the entities and their relationships as perceived in the problem domain.",
+        "section_id": "section:2.6.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.6.1"
+      ]
+    },
+    {
+      "id": "concept:logical-data-model",
+      "name": "logical data model",
+      "synonyms": [],
+      "definition": {
+        "text": "A data model evolved from the conceptual one toward a data management technology such as relational databases, typically normalized.",
+        "quote": "The logical data model is an evolution of the conceptual data model toward a data management technology (such as relational databases).",
+        "section_id": "section:2.6.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.6.1"
+      ]
+    },
+    {
+      "id": "concept:physical-data-model",
+      "name": "physical data model",
+      "synonyms": [],
+      "definition": {
+        "text": "A data model concerned with implementing the entities, including optimizations such as merging entities, duplicating data, and adding keys and indexes.",
+        "quote": "The physical data model is concerned with the implementation of the data entities.",
+        "section_id": "section:2.6.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.6.1"
+      ]
+    },
+    {
+      "id": "concept:weak-entity",
+      "name": "weak entity",
+      "synonyms": [
+        "dependent entity"
+      ],
+      "definition": {
+        "text": "An entity whose existence depends on another entity.",
+        "quote": "A weak entity, also known as a dependent entity, depends on the existence of another entity to exist.",
+        "section_id": "section:2.6.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.6.2"
+      ]
+    },
+    {
+      "id": "concept:identifying-relationship",
+      "name": "identifying relationship",
+      "synonyms": [],
+      "definition": {
+        "text": "A relationship in which the existence of one entity depends on another, so its primary key includes the other's primary key.",
+        "quote": "An identifying relationship from A to B means that the existence of B depends on the existence of A; that is, the primary key of B contains the primary key of A.",
+        "section_id": "section:2.6.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.6.2"
+      ]
+    },
+    {
+      "id": "concept:aggregation",
+      "name": "aggregation",
+      "synonyms": [],
+      "definition": {
+        "text": "A data model relation that abstracts a relationship among entities into an aggregate entity; it is rarely used in practice.",
+        "quote": "Aggregation. An abstraction that turns a relationship between entities into an aggregate entity (Smith and Smith 1977).",
+        "section_id": "section:2.6.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.6.2"
+      ]
+    },
+    {
+      "id": "concept:database-view",
+      "name": "database view",
+      "synonyms": [
+        "view"
+      ],
+      "definition": {
+        "text": "A virtual table defined by a SQL query over one or more tables.",
+        "quote": "A view is a virtual table that is defined by a SQL query command on one or more tables.",
+        "section_id": "section:2.6.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.6.2"
+      ]
+    },
+    {
+      "id": "concept:materialized-view",
+      "name": "materialized view",
+      "synonyms": [],
+      "definition": {
+        "text": "A view implemented as a database table that stores a subset of data copied from a master table, with the subset defined by a query.",
+        "quote": "Whether the entity should become a materialized view, which means it will be implemented as a database table that stores a subset of the data copied from a master table.",
+        "section_id": "section:2.6.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.6.2"
+      ]
+    },
+    {
+      "id": "concept:trigger",
+      "name": "trigger",
+      "synonyms": [
+        "database trigger"
+      ],
+      "definition": {
+        "text": "A special procedure the database management system runs automatically when data is inserted, updated, or deleted.",
+        "quote": "A trigger is a special procedure that is automatically executed by the database management system when data is inserted, updated, or deleted.",
+        "section_id": "section:2.6.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.6.2"
+      ]
+    },
+    {
+      "id": "concept:normalization",
+      "name": "normalization",
+      "synonyms": [
+        "database normalization"
+      ],
+      "definition": {
+        "text": "A technique used by data administrators that restricts a data model based on attribute dependencies to avoid duplicated information and keep data consistent.",
+        "quote": "Normalization is used by data administrators to avoid duplication of information, in order to safeguard the consistency (integrity) of the data.",
+        "section_id": "section:2.6.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.6.2"
+      ]
+    },
+    {
+      "id": "concept:data-integrity",
+      "name": "data integrity",
+      "synonyms": [],
+      "definition": {
+        "text": "The consistency and accuracy of data shared across all applications of a system.",
+        "quote": "Data integrity refers to the consistency and accuracy of the data shared across all applications in a system.",
+        "section_id": "section:2.6.3",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.6.3"
+      ]
+    },
+    {
+      "id": "concept:object-relational-impedance-mismatch",
+      "name": "object-relational impedance mismatch",
+      "synonyms": [],
+      "definition": {
+        "text": "The problem that classes and relational tables do not map one-to-one because the object-oriented and relational paradigms differ; ORM tools address it.",
+        "quote": "This problem is known as the object-relational impedance mismatch (Ambler 2006)",
+        "section_id": "section:2.6.5",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.6.5"
+      ]
+    },
+    {
+      "id": "concept:crud-matrix",
+      "name": "CRUD matrix",
+      "synonyms": [],
+      "definition": {
+        "text": "A mapping that records whether each element creates, reads, updates, or deletes data in each data entity.",
+        "quote": "This generic mapping can be represented as a CRUD matrix.",
+        "section_id": "section:2.6.5",
+        "check": "passed"
+      },
+      "sections": [
+        "section:2.6.5"
+      ]
+    }
+  ]
+}
