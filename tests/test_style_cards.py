@@ -67,6 +67,27 @@ def test_a_quote_must_be_in_the_section_it_cites(workspace, run_ingest):
     assert card["fields"]["purpose"]["check"] == "passed"
 
 
+def test_a_line_break_next_to_a_dash_does_not_fail_a_quote(workspace, run_ingest):
+    run_ingest("ch02")
+    # The book breaks a line just before an em dash ("module\n—the parent");
+    # the model quotes it without the space the line break leaves behind.
+    sections_file = workspace["data"] / "ingest" / "ch02" / "04_sections.json"
+    sections = json.loads(sections_file.read_text())
+    purpose = next(s for s in sections if s["id"] == "section:2.1.3")
+    purpose["text"] += "\nA hedge—the oldest\n—keeps goats out."
+    sections_file.write_text(json.dumps(sections))
+    cards_file = workspace["data"] / "ingest" / "ch02" / "07_cards.json"
+    cards = json.loads(cards_file.read_text())
+    cards[0]["fields"]["purpose"]["quote"] = "A hedge—the oldest—keeps goats out."
+    cards_file.write_text(json.dumps(cards))
+
+    result = run_ingest("ch02", "--from-step", "8")
+
+    assert result.returncode == 0, result.stderr
+    [card] = read_step_file(workspace, "08_checked_cards.json")
+    assert card["fields"]["purpose"]["check"] == "passed"
+
+
 def test_the_run_prints_the_cost_of_its_model_calls(run_ingest):
     result = run_ingest("ch02")
 

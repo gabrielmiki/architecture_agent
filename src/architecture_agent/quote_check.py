@@ -19,10 +19,17 @@ Card = TypeVar("Card", StyleCard, ViewtypeCard)
 # Dropping every such hyphen on both sides lets "self-explaining" match.
 HYPHEN = re.compile(r"(?<=\w)-\s*(?=\w)")
 
+# An em or en dash with whitespace around it. The book sets dashes without
+# spaces ("module—the parent"), but a line can break next to one, and the
+# break would read as a space: "module —the parent". Dropping the whitespace
+# on both sides makes the two spellings the same.
+DASH = re.compile(r"\s*([—–])\s*")
+
 
 def normalise(text: str) -> str:
-    """Hyphens between letters dropped, every run of whitespace one space."""
-    return " ".join(HYPHEN.sub("", text).split())
+    """Hyphens between letters dropped, whitespace around dashes dropped,
+    every other run of whitespace one space."""
+    return " ".join(DASH.sub(r"\1", HYPHEN.sub("", text)).split())
 
 
 def quote_found(field: CardField, texts: dict[str, str]) -> bool:
