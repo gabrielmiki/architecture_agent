@@ -2,6 +2,8 @@
 
 The model reads the whole chapter and proposes every term the chapter
 defines, with a quote of the definition. Code then:
+- puts a numbered list item's term back at the start of a quote that
+  starts right after it ("1. Informal notations. Views are ...").
 - keeps only the proposals whose quote names the term: a definition names
   what it defines, so a quote that never mentions the term cannot be its
   definition. The dropped proposals are kept in a file of their own, for
@@ -18,6 +20,7 @@ defines, with a quote of the definition. Code then:
 The other chapters' files are not changed.
 """
 
+import re
 from typing import NamedTuple
 
 from architecture_agent.gateway import ModelGateway, Request
@@ -105,6 +108,32 @@ def quote_names_concept(proposed: ProposedConcept) -> bool:
     return any(normalise(name).lower() in quote for name in names)
 
 
+# A numbered list item that opens with a term: "1. Informal notations. Views
+# are depicted ...". The term has no full stop of its own.
+LIST_TERM = re.compile(r"^\d+\. ([^.]+)\. (.+)$", re.MULTILINE)
+
+
+def with_list_term(proposed: ProposedConcept, sections: list[Section]) -> ProposedConcept:
+    """The proposal with its list item's term put back at the start of the
+    quote, when the quote starts right after that term: "Views are depicted
+    ..." becomes "Informal notations. Views are depicted ...".
+
+    The book defines terms this way in numbered lists, and a quote without
+    the term would be dropped for not naming it."""
+    definition = proposed["definition"]
+    if quote_names_concept(proposed):
+        return proposed
+    quote = normalise(definition["quote"])
+    # An unknown section is left to the quote check, which reports it.
+    texts = [s["text"] for s in sections if s["id"] == definition["section_id"]]
+    for term, rest in LIST_TERM.findall("\n".join(texts)):
+        rest = normalise(rest)
+        if quote.startswith(rest) or rest.startswith(quote):
+            quote_with_term = f"{term}. {definition['quote']}"
+            return {**proposed, "definition": {**definition, "quote": quote_with_term}}
+    return proposed
+
+
 def name_key(name: str) -> str:
     """How names are compared: case and spacing ignored."""
     return " ".join(name.lower().split())
@@ -176,7 +205,7 @@ def build_concepts(
             schema=concepts_schema([section["id"] for section in sections]),
         )
     )
-    proposed: list[ProposedConcept] = output["concepts"]
+    proposed = [with_list_term(p, sections) for p in output["concepts"]]
     kept = [p for p in proposed if quote_names_concept(p)]
     dropped = [p for p in proposed if not quote_names_concept(p)]
     # Merge within the chapter first, so a known name wins over whichever

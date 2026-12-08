@@ -31,7 +31,7 @@ PART1_PAGES = [
 ]
 
 
-def ingest_part1(workspace, run_ingest):
+def ingest_part1(workspace, run_ingest, concepts=()):
     write_fixture_pdf(
         workspace["sources"] / "Part I. A Made-Up Part _ An Invented Book.pdf",
         PART1_PAGES,
@@ -40,7 +40,7 @@ def ingest_part1(workspace, run_ingest):
     )
     script = json.loads(workspace["script"].read_text())
     script["concepts:part1"] = {
-        "output": {"concepts": []},
+        "output": {"concepts": list(concepts)},
         "input_tokens": 100,
         "output_tokens": 10,
     }
@@ -79,3 +79,26 @@ def test_numbered_lines_in_a_part_stay_in_the_text(workspace, run_ingest):
         "1. Overview. What the garden is.\n"
         "2. Element types, relation types, and properties."
     )
+
+
+def test_a_quote_after_a_numbered_term_gets_the_term_back(workspace, run_ingest):
+    # The book defines terms in numbered lists: "1. Overview. What the garden
+    # is." The model quotes the sentence after the term, which does not name
+    # it; the term is put back at the start of the quote.
+    overview = {
+        "name": "overview",
+        "synonyms": [],
+        "definition": {
+            "text": "What a garden is.",
+            "quote": "What the garden is.",
+            "section_id": "section:I.2",
+        },
+        "sections": ["section:I.2"],
+    }
+    ingest_part1(workspace, run_ingest, [overview])
+
+    path = workspace["data"] / "ingest" / "part1" / "08_checked_concepts.json"
+    [concept] = json.loads(path.read_text())
+    assert concept["id"] == "concept:overview"
+    assert concept["definition"]["quote"] == "Overview. What the garden is."
+    assert concept["definition"]["check"] == "passed"
