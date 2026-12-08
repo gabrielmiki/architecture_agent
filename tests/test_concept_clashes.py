@@ -62,3 +62,40 @@ def test_correcting_a_concepts_name_gives_it_the_id_of_that_name(
     look = review_page(workspace, "ch01")
     look = look[look.index("## Needs a look") : look.index("## Counts")]
     assert "- concept:hedge · pending: also defined in ch02" not in look
+
+
+def test_a_concept_named_like_another_chapters_synonym_is_flagged(
+    workspace, run_ingest, run_review
+):
+    # Chapter 2's "bed" has the synonym "garden bed". Chapter 1 defines
+    # "garden bed": it keeps its own id, but it may be the same concept under
+    # another name, so I am asked to decide.
+    run_ingest("ch02")
+    run_review("ch02", "approve", "concept:bed")
+    script = json.loads(workspace["script"].read_text())
+    script["concepts:ch01"]["output"]["concepts"].append(
+        {
+            "name": "garden bed",
+            "synonyms": [],
+            "definition": {
+                "text": "Where the gardener sleeps.",
+                "quote": "A garden bed is where the gardener sleeps.",
+                "section_id": "section:1.2",
+            },
+            "sections": ["section:1.2"],
+        }
+    )
+    workspace["script"].write_text(json.dumps(script))
+
+    result = run_ingest("ch01")
+
+    assert result.returncode == 0, result.stderr
+    lines = review_page(workspace, "ch01")
+    look = lines[lines.index("## Needs a look") : lines.index("## Counts")]
+    assert "- concept:garden-bed · pending: failed quote check, might be concept:bed in ch02" in look
+    bed = lines.index("### concept:garden-bed · pending")
+    note = (
+        "Might be concept:bed in ch02, which has the synonym “garden bed”:"
+        " Soil kept for planting."
+    )
+    assert note in lines[bed : bed + 14]

@@ -8,9 +8,10 @@ latest outputs and each item's review state.
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from architecture_agent import step_files
+from architecture_agent.concepts import name_key
 from architecture_agent.model import (
     CardField,
     Checklist,
@@ -27,8 +28,54 @@ from architecture_agent.passages import WORD_LIMIT, word_count
 from architecture_agent.review_store import Review, State
 from architecture_agent.sections import heading_lookalikes
 
-# Concept id -> (chapter, definition) for each other chapter that approved it.
-Elsewhere = dict[str, list[tuple[str, str]]]
+# Every concept the other chapters approved, with the chapter it is from.
+Elsewhere = list[tuple[str, Concept]]
+
+
+class Match(NamedTuple):
+    """Another chapter's approved concept that may be the same as this one."""
+
+    chapter: str
+    concept: Concept
+    synonym: str | None  # None: same id; else its synonym this concept is named by
+
+
+def matches(concept: Mapping[str, Any], elsewhere: Elsewhere) -> list[Match]:
+    """The other chapters' concepts with the same id, and those with a synonym
+    that is one of this concept's names: "garden bed" here, when another
+    chapter's "bed" lists "garden bed" as a synonym. The pipeline does not
+    merge on another chapter's synonym, so the owner decides."""
+    own_names = {name_key(name) for name in [concept["name"], *concept["synonyms"]]}
+    found = []
+    for chapter, other in elsewhere:
+        if other["id"] == concept["id"]:
+            found.append(Match(chapter, other, None))
+            continue
+        shared = [s for s in other["synonyms"] if name_key(s) in own_names]
+        if shared:
+            found.append(Match(chapter, other, shared[0]))
+    return found
+
+
+def match_note(match: Match) -> str:
+    """The line under a concept that shows another chapter's definition."""
+    definition = match.concept["definition"]["text"]
+    if match.synonym is None:
+        return f"Also defined in {match.chapter}: {definition}"
+    return (
+        f"Might be {match.concept['id']} in {match.chapter},"
+        f" which has the synonym “{match.synonym}”: {definition}"
+    )
+
+
+def match_reasons(found: list[Match]) -> list[str]:
+    """Why a pending concept is in Needs a look, from its matches."""
+    same_id = [m.chapter for m in found if m.synonym is None]
+    reasons = [f"also defined in {', '.join(same_id)}"] if same_id else []
+    reasons += [
+        f"might be {m.concept['id']} in {m.chapter}" for m in found if m.synonym is not None
+    ]
+    return reasons
 
 
 def tree_line(section: Section) -> str:
@@ -117,14 +164,12 @@ def card_block(heading: str, fields: dict[str, CardField]) -> list[str]:
     return lines
 
 
-def concept_block(
-    concept: Concept, state: State, elsewhere: list[tuple[str, str]]
-) -> list[str]:
+def concept_block(concept: Concept, state: State, elsewhere: Elsewhere) -> list[str]:
     """One concept: synonyms, definition with its quote, the sections about it,
-    and the definition of each other chapter that approved the same id."""
+    and the definition of each other chapter's concept that may be the same."""
     synonyms = ", ".join(concept["synonyms"]) or "none"
     sections = ", ".join(book_number(id) for id in concept["sections"])
-    also = [f"Also defined in {chapter}: {definition}" for chapter, definition in elsewhere]
+    also = [match_note(match) for match in matches(concept, elsewhere)]
     return [
         f"### {concept['id']} · {state}",
         "",
@@ -167,13 +212,13 @@ def needs_a_look(
     items: Sequence[Mapping[str, Any]], states: dict[str, State], elsewhere: Elsewhere
 ) -> list[str]:
     """The items to check first: those changed since the owner's verdict, then
-    pending items the extraction warns about or another chapter also defines.
-    Items already judged as they are now are left out, warnings or not."""
+    pending items the extraction warns about, or concepts another chapter may
+    also define. Items already judged as they are now are left out."""
 
     def reasons(item: Mapping[str, Any]) -> list[str]:
-        chapters = [chapter for chapter, _ in elsewhere.get(item["id"], [])]
-        also = [f"also defined in {', '.join(chapters)}"] if chapters else []
-        return doubts(item) + also
+        if "synonyms" not in item:  # not a concept
+            return doubts(item)
+        return doubts(item) + match_reasons(matches(item, elsewhere))
 
     changed = [
         f"- {item['id']} · changed: changed since the verdict"
@@ -337,7 +382,8 @@ def render(
         "Only terms the chapter defines. Concepts that share a name were merged,",
         "within the chapter and with the concepts of chapters already ingested.",
         "",
-        "A concept another chapter approved shows that chapter's definition.",
+        "A concept another chapter approved, under the same id or as a synonym,",
+        "shows that chapter's definition.",
         "Same meaning: approve it, and the knowledge base keeps both definitions.",
         "Different meaning: give it a name of its own, which gives it its own id:",
         f'`uv run review {chapter} correct <id> name "<new name>"`.',
@@ -346,7 +392,7 @@ def render(
             line
             for concept in concepts
             for line in concept_block(
-                concept, states[concept["id"]], elsewhere.get(concept["id"], [])
+                concept, states[concept["id"]], elsewhere
             )
         ),
         "## Concepts dropped",
