@@ -1,0 +1,190 @@
+{
+  "viewtype_cards": [
+    {
+      "id": "viewtype:module",
+      "name": "Module Views",
+      "section_id": "section:1",
+      "fields": {
+        "elements": {
+          "text": "The elements are modules: implementation units of software, each providing a coherent set of responsibilities. They can be language constructs or looser groupings of source code, and can be aggregated or decomposed.",
+          "quote": "A module is an implementation unit of software that provides a coherent set of responsibilities.",
+          "section_id": "section:1.2.1",
+          "check": "passed"
+        },
+        "relations": {
+          "text": "Module views use three basic relations: is part of (aggregation of submodule into whole), depends on (with specific forms such as uses or allowed to use), and is a (generalization/specialization between child and parent).",
+          "quote": "The is-part-of relation defines a part/whole relationship between the submodule—the part—and the aggregate module—the whole.",
+          "section_id": "section:1.2.2",
+          "check": "passed"
+        },
+        "properties": {
+          "text": "Modules carry properties recorded in supporting documentation: name, responsibility, interface visibility, and implementation information such as source mapping, tests, management data and constraints. Responsibilities come first among them.",
+          "quote": "We characterize a module by enumerating its set of responsibilities, which are foremost among a module’s properties.",
+          "section_id": "section:1.2.1",
+          "check": "passed"
+        },
+        "purpose": {
+          "text": "Module views serve construction (a blueprint for code and data stores), analysis (requirements traceability and impact analysis), and communication (explaining the system to newcomers). They are not suited to runtime qualities like performance.",
+          "quote": "Expect to use module views for • Construction.",
+          "section_id": "section:1.3",
+          "check": "passed"
+        },
+        "notations": {
+          "text": "Module views can be drawn as informal box-and-line diagrams or textual listings, in UML (classes, packages, stereotypes), as dependency structure matrices, or as entity-relationship diagrams for data models.",
+          "quote": "One common informal notation uses boxes to represent the modules, with different kinds of lines between them representing the relations.",
+          "section_id": "section:1.4.1",
+          "check": "passed"
+        },
+        "relation_to_other_views": {
+          "text": "Modules map to runtime components in component-and-connector views, often many-to-many, and supply the software elements allocated to non-software environment elements in allocation views. Mixing in runtime information from other views can cause confusion.",
+          "quote": "Module views are commonly mapped to component-and-connector views.",
+          "section_id": "section:1.5",
+          "check": "passed"
+        }
+      }
+    }
+  ],
+  "style_cards": [],
+  "concepts": [
+    {
+      "id": "concept:module-view",
+      "name": "module view",
+      "synonyms": [],
+      "definition": {
+        "text": "A description of a system's module structure that lists the main implementation units (modules) and the relations among them.",
+        "quote": "Such documentation enumerates the principal implementation units, or modules, of a system, together with the relations among these units. We refer to these descriptions as module views.",
+        "section_id": "section:1.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:1.1",
+        "section:1.3",
+        "section:1.5"
+      ]
+    },
+    {
+      "id": "concept:module",
+      "name": "module",
+      "synonyms": [],
+      "definition": {
+        "text": "An implementation unit of software that offers a coherent set of responsibilities.",
+        "quote": "A module is an implementation unit of software that provides a coherent set of responsibilities.",
+        "section_id": "section:1.2.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:1.2.1"
+      ]
+    },
+    {
+      "id": "concept:responsibility",
+      "name": "responsibility",
+      "synonyms": [],
+      "definition": {
+        "text": "A general statement of what an architecture element is expected to contribute, covering its actions, knowledge, decisions, and its role in achieving quality attributes or functionality.",
+        "quote": "A responsibility is a general statement about an architecture element and what it is expected to contribute to the architecture.",
+        "section_id": "section:1.2.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:1.2.1",
+        "section:1.2.3"
+      ]
+    },
+    {
+      "id": "concept:is-part-of-relation",
+      "name": "is-part-of relation",
+      "synonyms": [
+        "is part of"
+      ],
+      "definition": {
+        "text": "A relation expressing a part/whole link between a submodule and its aggregate module; in general it just indicates aggregation.",
+        "quote": "The is-part-of relation defines a part/whole relationship between the submodule—the part—and the aggregate module—the whole.",
+        "section_id": "section:1.2.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:1.2.2"
+      ]
+    },
+    {
+      "id": "concept:depends-on-relation",
+      "name": "depends-on relation",
+      "synonyms": [
+        "depends on",
+        "dependency relation"
+      ],
+      "definition": {
+        "text": "A general relation stating that one module depends on another; it can be refined into specific forms such as uses, allowed to use, and crosscuts.",
+        "quote": "A depends on B defines a dependency relation between A and B.",
+        "section_id": "section:1.2.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:1.2.2"
+      ]
+    },
+    {
+      "id": "concept:is-a-relation",
+      "name": "is-a relation",
+      "synonyms": [
+        "is a"
+      ],
+      "definition": {
+        "text": "A generalization/specialization relation between a more specific child module and a more general parent module, where the child can be used wherever the parent is used.",
+        "quote": "The is-a relation defines a generalization/specialization relationship between a more specific module—the child—and a more general module—the parent.",
+        "section_id": "section:1.2.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:1.2.2"
+      ]
+    },
+    {
+      "id": "concept:stereotype",
+      "name": "stereotype",
+      "synonyms": [],
+      "definition": {
+        "text": "A UML extension mechanism for defining a new type of modeling element or relation based on an existing one, shown as a label in guillemets.",
+        "quote": "Stereotype is a UML extension mechanism that allows the definition of a new type of modeling element or relation based on an existing UML element or relation.",
+        "section_id": "section:1.4.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:1.4.2"
+      ]
+    },
+    {
+      "id": "concept:dependency-structure-matrix",
+      "name": "dependency structure matrix",
+      "synonyms": [
+        "DSM"
+      ],
+      "definition": {
+        "text": "A square table with modules as row and column headers, where a cell is nonzero exactly when a dependency exists between the row's module and the column's module.",
+        "quote": "A dependency structure matrix is a table that shows modules as the row and column headers; a cell is nonzero if and only if there is a dependency between the row’s module and the column’s module.",
+        "section_id": "section:1.4.3",
+        "check": "passed"
+      },
+      "sections": [
+        "section:1.4.3"
+      ]
+    },
+    {
+      "id": "concept:entity-relationship-diagram",
+      "name": "entity-relationship diagram",
+      "synonyms": [
+        "ERD"
+      ],
+      "definition": {
+        "text": "A notation for data modeling that shows the data entities needing representation in the system and their one-to-one, one-to-many, or many-to-many relationships.",
+        "quote": "An entity-relationship diagram (ERD) is a notation specifically used for data modeling.",
+        "section_id": "section:1.4.4",
+        "check": "passed"
+      },
+      "sections": [
+        "section:1.4.4"
+      ]
+    }
+  ]
+}

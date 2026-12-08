@@ -1,0 +1,66 @@
+checklist:ch01:
+  hash: 067c8cdd996d
+  verdict: approved
+concept:dependency-structure-matrix:
+  hash: 1e7a37e07418
+  verdict: approved
+concept:depends-on-relation:
+  hash: c262507083bf
+  verdict: approved
+concept:entity-relationship-diagram:
+  hash: 49ad00fbe36b
+  verdict: approved
+concept:is-a-relation:
+  hash: f7fab5fcba0d
+  verdict: approved
+concept:is-part-of-relation:
+  hash: 961c065107bf
+  verdict: approved
+concept:module:
+  hash: c38604c907fa
+  verdict: approved
+concept:module-view:
+  hash: 78f1cac7d21b
+  verdict: approved
+concept:responsibility:
+  hash: 54279b2eb233
+  verdict: approved
+concept:stereotype:
+  hash: fdc667454478
+  verdict: approved
+fig:1.1:
+  hash: c638e2985cab
+  verdict: approved
+fig:1.2:
+  hash: 04cf51e9be59
+  verdict: approved
+fig:1.3:
+  hash: b48d6d0bfc8d
+  verdict: approved
+fig:1.4:
+  hash: 7dab244ab48e
+  verdict: approved
+question:ch01:1:
+  hash: 0740f7268848
+  verdict: approved
+question:ch01:2:
+  hash: d8e462ae6b8c
+  verdict: approved
+question:ch01:3:
+  hash: 66a9288bc1ec
+  verdict: approved
+question:ch01:4:
+  hash: 83824963e2fe
+  verdict: approved
+question:ch01:5:
+  hash: ae50ffbac44c
+  verdict: approved
+question:ch01:6:
+  hash: df59fe68c4ae
+  verdict: approved
+table:1.1:
+  hash: 2e91b19cb493
+  verdict: approved
+viewtype:module:
+  hash: a13aad5170b0
+  verdict: approved
