@@ -54,7 +54,7 @@ Run with `uv run ingest <chapter> [--from-step N]`. Each step writes a file to `
 
 ### Custom track
 
-- [ ] **Stage 0 · Ingest**: the pipeline above, Chapter 2 first
+- [x] **Stage 0 · Ingest**: the pipeline above, Chapter 2 first
 - [ ] **Stage 1 · Single turn**: Claude answers DSA questions without the knowledge base, then with a whole chapter in the prompt, with tokens and cost printed. The **evaluation set** starts here: about 15 questions from the Ch 1–2 discussion questions plus my own, each with the sections that answer it
 - [ ] **Stage 2 · Memory**: load approved items into SQLite with embeddings. Concepts with the same id from different chapters load as one concept that keeps each chapter's definition and sections. Semantic memory: passages and cards. Episodic memory: study sessions and questions. Procedural memory: how-to notes
 - [ ] **Stage 3 · Semantic layer**: resolve a question to concepts and cards before searching; answers carry the sections they came from
