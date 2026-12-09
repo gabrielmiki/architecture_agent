@@ -32,8 +32,10 @@ concept:data-model:
   hash: 7c7ab0a1dea0
   verdict: approved
 concept:database-view:
+  corrections:
+    synonyms.0: SQL view
   hash: 84245191249a
-  verdict: approved
+  verdict: corrected
 concept:decomposition-style:
   hash: 23a68f64a75c
   verdict: approved

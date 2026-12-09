@@ -1,0 +1,96 @@
+checklist:prologue:
+  hash: 244dea5b8eae
+  verdict: approved
+concept:allocation-view:
+  hash: 8979cba1b16a
+  verdict: approved
+concept:ambiguity:
+  hash: 28c974b8fa8b
+  verdict: approved
+concept:architectural-decision:
+  hash: 9abfc12bcf56
+  verdict: approved
+concept:architecture-approach:
+  hash: 4df2064b2194
+  verdict: approved
+concept:architecture-pattern:
+  hash: 4a8c73658a57
+  verdict: approved
+concept:architecture-style:
+  hash: bdc380143565
+  verdict: approved
+concept:bridging-element:
+  hash: e1fbcfe5c948
+  verdict: approved
+concept:component:
+  hash: f0cef57757e0
+  verdict: approved
+concept:component-and-connector-view:
+  hash: 36b727d145dc
+  verdict: approved
+concept:documentation-roadmap:
+  hash: a35100c63ad5
+  verdict: approved
+concept:element-catalog:
+  hash: f93b7f445086
+  verdict: approved
+concept:hierarchical-element:
+  hash: efea048a1242
+  verdict: approved
+concept:key:
+  hash: 0d57baeccdc2
+  verdict: approved
+concept:module:
+  hash: 706c56b37556
+  verdict: approved
+concept:overlay:
+  hash: 7352877ab121
+  verdict: approved
+concept:primary-presentation:
+  hash: 26b26409a4ec
+  verdict: approved
+concept:software-architecture:
+  hash: f0acdc5a3f39
+  verdict: approved
+concept:spectrum-of-design:
+  hash: f752f921625a
+  verdict: approved
+concept:stakeholder:
+  hash: b8a9e4e3ed42
+  verdict: approved
+concept:standard-organization:
+  hash: a3f817fdde8e
+  verdict: approved
+concept:structure:
+  hash: 969d2e1bb213
+  verdict: approved
+concept:style-guide:
+  hash: 90baf6dc40c0
+  verdict: approved
+concept:variability-guide:
+  hash: 747ffe785a55
+  verdict: approved
+concept:view:
+  hash: e88f9d740c34
+  verdict: approved
+concept:views-and-beyond:
+  hash: 4da03ddc52f0
+  verdict: approved
+concept:well-defined-notation:
+  hash: c2e6e8e09410
+  verdict: approved
+question:prologue:1:
+  hash: 5dfdf552a4b6
+  verdict: approved
+question:prologue:2:
+  hash: c204bcab4dfd
+  verdict: approved
+question:prologue:3:
+  hash: 2eec49ca271a
+  verdict: approved
+question:prologue:4:
+  hash: 0ff9e435f21c
+  verdict: approved
+question:prologue:5:
+  hash: 17783b5ac9c7
+  verdict: approved

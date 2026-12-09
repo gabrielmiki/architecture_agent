@@ -9,15 +9,13 @@
         "style"
       ],
       "definition": {
-        "text": "A reusable package of design decisions that architects use as the starting point of a design.",
+        "text": "A reusable package of design decisions that serves as a starting point for designing an architecture.",
         "quote": "A most useful package of design decisions is the architecture style.",
         "section_id": "section:I",
         "check": "passed"
       },
       "sections": [
-        "section:I",
-        "section:I.2",
-        "section:I.3"
+        "section:I"
       ]
     },
     {
@@ -25,7 +23,7 @@
       "name": "module",
       "synonyms": [],
       "definition": {
-        "text": "An implementation unit that provides a coherent set of responsibilities; it may be a class, layer, aspect, or other decomposition of implementation.",
+        "text": "An implementation unit that provides a coherent set of responsibilities, such as a class, a layer, an aspect, or a collection of classes. It has properties describing it and constraining it.",
         "quote": "A module is an implementation unit that provides a coherent set of responsibilities.",
         "section_id": "section:I.1",
         "check": "passed"
@@ -39,7 +37,7 @@
       "name": "module style",
       "synonyms": [],
       "definition": {
-        "text": "A style that introduces a specific set of module types and rules for how elements of those types may be combined.",
+        "text": "A style that introduces a specific set of module types and rules for combining elements of those types.",
         "quote": "A module style is a kind of style that introduces a specific set of module types and specifies rules about how elements of those types can be combined.",
         "section_id": "section:I.1",
         "check": "passed"
@@ -53,7 +51,7 @@
       "name": "component",
       "synonyms": [],
       "definition": {
-        "text": "One of the principal processing units of a system at runtime, such as a service, process, thread, filter, or repository.",
+        "text": "One of the principal processing units of a system at runtime, for example a service, process, thread, filter, repository, peer, client or server.",
         "quote": "A component is one of the principal processing units of the executing system.",
         "section_id": "section:I.1",
         "check": "passed"
@@ -67,7 +65,7 @@
       "name": "connector",
       "synonyms": [],
       "definition": {
-        "text": "An interaction mechanism among components, such as pipes, queues, request/reply protocols, or invocation.",
+        "text": "The mechanism by which components interact, such as pipes, queues, request/reply protocols, or direct or event-driven invocation.",
         "quote": "A connector is the interaction mechanism among components.",
         "section_id": "section:I.1",
         "check": "passed"
@@ -83,7 +81,7 @@
         "C&C style"
       ],
       "definition": {
-        "text": "A style that introduces component and connector types with combination rules, and is typically also associated with a computational model of how data and control flow.",
+        "text": "A style that introduces specific component and connector types and rules for combining them. It is typically also associated with a computational model of how data and control flow.",
         "quote": "A component-and-connector style is a kind of style that introduces a specific set of component and connector types and specifies rules about how elements of those types can be combined.",
         "section_id": "section:I.1",
         "check": "passed"
@@ -97,7 +95,7 @@
       "name": "allocation style",
       "synonyms": [],
       "definition": {
-        "text": "A style describing how software units are mapped to elements of the environment in which software is developed or executes.",
+        "text": "A style describing how software units are mapped to elements of the environment in which the software is developed or executes.",
         "quote": "An allocation style is a kind of style that describes the mapping of software units to elements of an environment in which the software is developed or executes.",
         "section_id": "section:I.2",
         "check": "passed"
@@ -112,7 +110,7 @@
       "name": "style guide",
       "synonyms": [],
       "definition": {
-        "text": "The description of an architecture style that specifies its vocabulary of element and relation types and the rules for using that vocabulary.",
+        "text": "The description of an architecture style that specifies its vocabulary of element and relation types and the rules constraining their use. It also names the standard outline used to describe styles.",
         "quote": "A style guide is the description of an architecture style that specifies the vocabulary of design (sets of element and relationship types) and rules (sets of topological and semantic constraints) for how that vocabulary can be used.",
         "section_id": "section:I.2",
         "check": "passed"
@@ -126,7 +124,7 @@
       "name": "element",
       "synonyms": [],
       "definition": {
-        "text": "An architecture building block native to a style; it may be a module, a component or connector, or an environment element.",
+        "text": "An architecture building block native to a style, which may be a module, a component or connector, or an environment element.",
         "quote": "An element is an architecture building block native to the style.",
         "section_id": "section:I.2",
         "check": "passed"
@@ -140,7 +138,7 @@
       "name": "relation",
       "synonyms": [],
       "definition": {
-        "text": "A definition of how elements cooperate to accomplish the system's work, including rules on how elements may be related.",
+        "text": "Something that defines how elements cooperate to accomplish the work of the system; its description names relations among elements and gives rules for relating them.",
         "quote": "A relation defines how elements cooperate to accomplish the work of the system.",
         "section_id": "section:I.2",
         "check": "passed"
@@ -154,7 +152,7 @@
       "name": "property",
       "synonyms": [],
       "definition": {
-        "text": "Additional information about elements and relations; the style names it and a view gives it values, often used for analysis of quality attributes.",
+        "text": "Additional information about elements and relations. A style defines property names, and architects assign values when documenting a view, often to support analysis of quality attributes.",
         "quote": "A property contains additional information about elements and relations.",
         "section_id": "section:I.2",
         "check": "passed"
@@ -171,8 +169,50 @@
         "ADL"
       ],
       "definition": {
-        "text": "A language, usually graphical, for representing software or system architecture with semantics enabling analysis and reasoning, often through tools.",
+        "text": "A usually graphical language for representing a software or system architecture, with semantics enabling analysis and reasoning, often via tools.",
         "quote": "An architecture description language is a language for representing a software and/or system architecture.",
+        "section_id": "section:I.4",
+        "check": "passed"
+      },
+      "sections": [
+        "section:I.4"
+      ]
+    },
+    {
+      "id": "concept:informal-notation",
+      "name": "informal notation",
+      "synonyms": [],
+      "definition": {
+        "text": "A notation where views are drawn with general-purpose diagramming tools and ad hoc visual conventions, with semantics given in natural language and not formally analyzable.",
+        "quote": "Informal notations. Views are depicted (often graphically) using general-purpose diagramming and editing tools and visual conventions chosen for the system at hand.",
+        "section_id": "section:I.4",
+        "check": "passed"
+      },
+      "sections": [
+        "section:I.4"
+      ]
+    },
+    {
+      "id": "concept:semiformal-notation",
+      "name": "semiformal notation",
+      "synonyms": [],
+      "definition": {
+        "text": "A standardized notation prescribing graphical elements and construction rules without a complete semantics, allowing only rudimentary syntactic analysis; UML is an example.",
+        "quote": "Semiformal notations. Views are expressed in a standardized notation that prescribes graphical elements and rules of construction, but does not provide a complete semantic treatment of the meaning of those elements.",
+        "section_id": "section:I.4",
+        "check": "passed"
+      },
+      "sections": [
+        "section:I.4"
+      ]
+    },
+    {
+      "id": "concept:formal-notation",
+      "name": "formal notation",
+      "synonyms": [],
+      "definition": {
+        "text": "A notation with precise, usually mathematically based semantics, which permits formal analysis of syntax and semantics.",
+        "quote": "Formal notations. Views are described in a notation that has a precise (usually mathematically based) semantics.",
         "section_id": "section:I.4",
         "check": "passed"
       },

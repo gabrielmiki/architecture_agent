@@ -655,7 +655,7 @@
       "id": "concept:database-view",
       "name": "database view",
       "synonyms": [
-        "view"
+        "SQL view"
       ],
       "definition": {
         "text": "A virtual table defined by a SQL query over one or more tables.",

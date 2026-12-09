@@ -1,0 +1,386 @@
+{
+  "viewtype_cards": [],
+  "style_cards": [],
+  "concepts": [
+    {
+      "id": "concept:software-architecture",
+      "name": "software architecture",
+      "synonyms": [],
+      "definition": {
+        "text": "The set of structures needed to reason about a system, made up of software elements, the relations among them, and the properties of both.",
+        "quote": "The software architecture of a computing system is the set of structures needed to reason about the system, which comprise software elements, relations among them, and properties of both.",
+        "section_id": "section:P.1.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.1.1",
+        "section:P.1.2"
+      ]
+    },
+    {
+      "id": "concept:structure",
+      "name": "structure",
+      "synonyms": [],
+      "definition": {
+        "text": "A set of elements, the relations among them, and the important properties of both. Documenting a structure means documenting those things.",
+        "quote": "Structures consist of elements, relations among the elements, and the important properties of both.",
+        "section_id": "section:P.1.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.1.2",
+        "section:P.3"
+      ]
+    },
+    {
+      "id": "concept:architectural-decision",
+      "name": "architectural decision",
+      "synonyms": [],
+      "definition": {
+        "text": "A design decision that lets the system meet its quality attribute and behavioral requirements. All other decisions are nonarchitectural.",
+        "quote": "Thus, architectural decisions are ones that permit a system to meet its quality attribute and behavioral requirements.",
+        "section_id": "section:P.1.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.1.2"
+      ]
+    },
+    {
+      "id": "concept:hierarchical-element",
+      "name": "hierarchical element",
+      "synonyms": [],
+      "definition": {
+        "text": "An element that can be made up of other elements of the same kind. Modules are an example; tasks and processes are not.",
+        "quote": "A hierarchical element is any kind of element that can consist of like-kind elements.",
+        "section_id": "section:P.1.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.1.2"
+      ]
+    },
+    {
+      "id": "concept:stakeholder",
+      "name": "stakeholder",
+      "synonyms": [],
+      "definition": {
+        "text": "Someone who has a vested interest in the architecture.",
+        "quote": "A stakeholder of an architecture is someone who has a vested interest in it.",
+        "section_id": "section:P.2.2",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.2.2"
+      ]
+    },
+    {
+      "id": "concept:documentation-roadmap",
+      "name": "documentation roadmap",
+      "synonyms": [],
+      "definition": {
+        "text": "A section in the documentation's introduction that tells each kind of stakeholder where to find the information they are looking for.",
+        "quote": "we put this here’s-what-you’re-looking-for information in a section called the documentation roadmap.",
+        "section_id": "section:P.2.3",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.2.3"
+      ]
+    },
+    {
+      "id": "concept:views-and-beyond",
+      "name": "Views and Beyond",
+      "synonyms": [],
+      "definition": {
+        "text": "The book's approach to architecture documentation. It uses the view as the fundamental organizing principle and adds information that goes beyond views.",
+        "quote": "We call our approach to documentation Views and Beyond.",
+        "section_id": "section:P.2.5",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.2.5",
+        "section:P.2.6"
+      ]
+    },
+    {
+      "id": "concept:variability-guide",
+      "name": "variability guide",
+      "synonyms": [],
+      "definition": {
+        "text": "Documentation that explains the built-in mechanisms for tailoring the architecture and the ways the architecture is allowed to change.",
+        "quote": "A variability guide explaining any built-in mechanisms available for tailoring the architecture",
+        "section_id": "section:P.3",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.3",
+        "section:P.2.7"
+      ]
+    },
+    {
+      "id": "concept:view",
+      "name": "view",
+      "synonyms": [
+        "architecture view"
+      ],
+      "definition": {
+        "text": "A representation of a set of system elements and the relationships among them. No single view is the architecture; the architecture is conveyed by the relevant views together.",
+        "quote": "A view is a representation of a set of system elements and the relationships associated with them.",
+        "section_id": "section:P.3",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.3"
+      ]
+    },
+    {
+      "id": "concept:primary-presentation",
+      "name": "primary presentation",
+      "synonyms": [],
+      "definition": {
+        "text": "The part of a view's documentation, usually graphical, that shows the view's primary elements and relations.",
+        "quote": "A primary presentation, usually graphical, that depicts the primary elements and relations of the view",
+        "section_id": "section:P.3",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.3"
+      ]
+    },
+    {
+      "id": "concept:element-catalog",
+      "name": "element catalog",
+      "synonyms": [],
+      "definition": {
+        "text": "The part of a view's documentation that explains and defines the elements shown in the view and lists their properties.",
+        "quote": "An element catalog that explains and defines the elements shown in the view and lists their properties",
+        "section_id": "section:P.3",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.3"
+      ]
+    },
+    {
+      "id": "concept:architecture-style",
+      "name": "architecture style",
+      "synonyms": [
+        "style"
+      ],
+      "definition": {
+        "text": "A recurring form of architecture, consisting of specialized element and relation types plus constraints on how they may be used.",
+        "quote": "An architecture style is a specialization of element and relation types, together with a set of constraints on how they can be used.",
+        "section_id": "section:P.4",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.4",
+        "section:P.4.1",
+        "section:P.6"
+      ]
+    },
+    {
+      "id": "concept:style-guide",
+      "name": "style guide",
+      "synonyms": [],
+      "definition": {
+        "text": "The description of an architecture style. It gives the vocabulary of design and the rules for using that vocabulary.",
+        "quote": "A style guide is the description of an architecture style that specifies the vocabulary of design (sets of element and relationship types) and the rules (sets of topological and semantic constraints) for how that vocabulary can be used.",
+        "section_id": "section:P.4",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.4"
+      ]
+    },
+    {
+      "id": "concept:bridging-element",
+      "name": "bridging element",
+      "synonyms": [],
+      "definition": {
+        "text": "An element that appears in two views and provides continuity of understanding between them, supported by a mapping between the views.",
+        "quote": "A bridging element is an element that is common to two views and is used to provide the continuity of understanding from one view to the other.",
+        "section_id": "section:P.4",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.4"
+      ]
+    },
+    {
+      "id": "concept:overlay",
+      "name": "overlay",
+      "synonyms": [],
+      "definition": {
+        "text": "A single view that combines what several separate views would show, roughly their union.",
+        "quote": "This combined view is called an overlay.",
+        "section_id": "section:P.4",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.4"
+      ]
+    },
+    {
+      "id": "concept:component-and-connector-view",
+      "name": "component-and-connector view",
+      "synonyms": [
+        "C&C view"
+      ],
+      "definition": {
+        "text": "A view that documents a system's units of execution.",
+        "quote": "C&C views document the system’s units of execution.",
+        "section_id": "section:P.4.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.4.1"
+      ]
+    },
+    {
+      "id": "concept:allocation-view",
+      "name": "allocation view",
+      "synonyms": [],
+      "definition": {
+        "text": "A view that documents how a system's software relates to nonsoftware resources in its development and execution environments.",
+        "quote": "And allocation views document the relations between a system’s software and nonsoftware resources of the development and execution environments.",
+        "section_id": "section:P.4.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.4.1"
+      ]
+    },
+    {
+      "id": "concept:module",
+      "name": "module",
+      "synonyms": [],
+      "definition": {
+        "text": "A unit of implementation, such as source code or other implementation artifacts. It is distinct from a component, which is a runtime entity.",
+        "quote": "A module refers first and foremost to a unit of implementation.",
+        "section_id": "section:P.4.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.4.1"
+      ]
+    },
+    {
+      "id": "concept:component",
+      "name": "component",
+      "synonyms": [],
+      "definition": {
+        "text": "A runtime entity, emphasizing the finished deployable product rather than the implementation considerations behind it.",
+        "quote": "A component refers to a runtime entity.",
+        "section_id": "section:P.4.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.4.1"
+      ]
+    },
+    {
+      "id": "concept:architecture-pattern",
+      "name": "architecture pattern",
+      "synonyms": [
+        "architectural pattern"
+      ],
+      "definition": {
+        "text": "A description of a recurring design problem in a context together with a proven generic solution scheme. It focuses on the problem and context as well as the solution.",
+        "quote": "An architecture pattern “expresses a fundamental structural organization schema for software systems” (Buschmann et al. 1996, p. 12).",
+        "section_id": "section:P.4.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.4.1"
+      ]
+    },
+    {
+      "id": "concept:architecture-approach",
+      "name": "architecture approach",
+      "synonyms": [],
+      "definition": {
+        "text": "The part of an architecture pattern that says how to solve the problem in its context. It is what an architecture style focuses on.",
+        "quote": "That last part we’ll call the architecture approach.",
+        "section_id": "section:P.4.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.4.1"
+      ]
+    },
+    {
+      "id": "concept:spectrum-of-design",
+      "name": "spectrum of design",
+      "synonyms": [],
+      "definition": {
+        "text": "The idea of making successively more constrained design decisions when applying a style or pattern.",
+        "quote": "The concept of making successively more constrained design decisions is called a “spectrum of design”",
+        "section_id": "section:P.4.1",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.4.1"
+      ]
+    },
+    {
+      "id": "concept:ambiguity",
+      "name": "ambiguity",
+      "synonyms": [],
+      "definition": {
+        "text": "A situation where documentation can be read in more than one way and at least one reading is wrong. The worst kind is ambiguity that goes undetected.",
+        "quote": "Ambiguity occurs when documentation can be interpreted in more than one way and at least one of those ways is incorrect.",
+        "section_id": "section:P.5",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.5"
+      ]
+    },
+    {
+      "id": "concept:well-defined-notation",
+      "name": "well-defined notation",
+      "synonyms": [],
+      "definition": {
+        "text": "A notation in which you can look at an example and tell whether it is a legal use of the notation. This alone does not guarantee precise semantics.",
+        "quote": "A well-defined notation is one in which you can look at an example and tell whether it’s a legal example of using the notation or not.",
+        "section_id": "section:P.5",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.5"
+      ]
+    },
+    {
+      "id": "concept:key",
+      "name": "key",
+      "synonyms": [],
+      "definition": {
+        "text": "An explanation included in a diagram of the meaning of each symbol used. It names the notation, or defines the symbols, colors and shapes.",
+        "quote": "Every diagram in the architecture documentation should include a key that explains the meaning of every symbol used.",
+        "section_id": "section:P.5",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.5"
+      ]
+    },
+    {
+      "id": "concept:standard-organization",
+      "name": "standard organization",
+      "synonyms": [
+        "template"
+      ],
+      "definition": {
+        "text": "A planned organization scheme for documents that helps readers navigate and writers plan and check completeness.",
+        "quote": "A standard organization, also called a template, offers many benefits.",
+        "section_id": "section:P.5",
+        "check": "passed"
+      },
+      "sections": [
+        "section:P.5"
+      ]
+    }
+  ]
+}
