@@ -43,20 +43,25 @@ def in_introduction(sections: list[Section], bodies: list[list[str]]) -> bool:
     return len(sections) == 1 and not bodies[0]
 
 
-def continues_title(title: str, line: str, full_title: str | None) -> bool:
-    """True if the line is the next piece of a title that wrapped on the page."""
-    return full_title is not None and full_title.startswith(f"{title} {line}")
+def heading_wraps(sections: list[Section], bodies: list[list[str]]) -> bool:
+    """True right after a heading whose title is unfinished: the line ends it."""
+    return len(sections) > 1 and not bodies[-1] and is_unfinished(sections[-1]["title"])
+
+
+def continues_title(title: str, line: str, whole_title: str | None) -> bool:
+    """True if the line is the next piece of a title that wrapped on the page.
+    Compared with a space after both, so only whole words match."""
+    return whole_title is not None and f"{whole_title} ".startswith(f"{title} {line} ")
 
 
 def build_sections(
-    chapter_number: str, pages: list[Page], header_title: str | None = None
+    chapter_number: str, title_prefix: str, pages: list[Page], header_title: str | None = None
 ) -> list[Section]:
-    """`header_title` is the title line as the browser header prints it, whole:
+    """`title_prefix` starts the chapter's title line: "2. " or "Part I. ".
+    `header_title` is that line as the browser header prints it, whole:
     "Part I. A Collection of Software Architecture Styles". The page may wrap it."""
-    # "2. A Tour of Some Module Styles", or "Part I. A Collection of ..."
-    chapter_title = re.compile(rf"^(?:Part )?{re.escape(chapter_number)}\. (.+)$")
-    whole = chapter_title.match(header_title or "")
-    full_title = whole[1] if whole else None
+    title_line = re.compile(rf"^{re.escape(title_prefix)}(.+)$")
+    whole_title = header_title.removeprefix(title_prefix) if header_title else None
     root = Section(
         id=section_id(chapter_number),
         number=chapter_number,
@@ -70,9 +75,7 @@ def build_sections(
     lines = [line for page in pages for line in page["text"].splitlines()]
     for line in lines:
         heading = HEADING.match(line)
-        if len(sections) > 1 and not bodies[-1] and is_unfinished(sections[-1]["title"]):
-            sections[-1]["title"] += " " + line  # the wrapped end of the heading
-        elif heading and heading[1] in next_numbers(sections[-1]["number"]):
+        if heading and heading[1] in next_numbers(sections[-1]["number"]):
             number, title = heading.groups()
             parent = number.rsplit(".", 1)[0]
             sections.append(
@@ -85,9 +88,11 @@ def build_sections(
                 )
             )
             bodies.append([])
-        elif in_introduction(sections, bodies) and (title := chapter_title.match(line)):
-            root["title"] = title[1]
-        elif in_introduction(sections, bodies) and continues_title(root["title"], line, full_title):
+        elif heading_wraps(sections, bodies):
+            sections[-1]["title"] += " " + line
+        elif in_introduction(sections, bodies) and (match := title_line.match(line)):
+            root["title"] = match[1]
+        elif in_introduction(sections, bodies) and continues_title(root["title"], line, whole_title):
             root["title"] += " " + line
         else:
             bodies[-1].append(line)

@@ -16,7 +16,12 @@ from pypdf import PdfReader
 from architecture_agent import config
 from architecture_agent import step_files
 from architecture_agent.browser_lines import header_title, is_browser_line
-from architecture_agent.catalogue import ChapterError, chapter_number, chapter_pdf
+from architecture_agent.catalogue import (
+    ChapterError,
+    chapter_number,
+    chapter_pdf,
+    chapter_title_prefix,
+)
 from architecture_agent.chapter_end import (
     drop_further_reading,
     extract_checklist,
@@ -208,6 +213,7 @@ STEPS = [
             step_files.SECTIONS: drop_further_reading(
                 build_sections(
                     chapter_number(chapter),
+                    chapter_title_prefix(chapter),
                     outputs[step_files.CLEAN],
                     header_title(outputs[step_files.RAW]),
                 )

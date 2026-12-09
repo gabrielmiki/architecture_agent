@@ -25,7 +25,10 @@ PART1_PAGES = [
         # An outline box: numbered lines, not headings.
         "1. Overview. What the garden is.",
         "2. Element types, relation types, and properties.",
-        "I.3 Examples",
+        # Ends in a small word but is followed by the next heading: a heading
+        # is never joined to the title before it.
+        "I.3 Examples Made of",
+        "I.3.1 Roses",
         "The chapters show many gardens.",
     ],
 ]
@@ -65,7 +68,8 @@ def test_part_sections_are_numbered_with_the_roman_numeral(workspace, run_ingest
         ("section:I", "A Made-Up Part About Gardens", None),
         ("section:I.1", "Three Kinds of Garden", "section:I"),
         ("section:I.2", "A Guide for Explaining a Garden", "section:I"),
-        ("section:I.3", "Examples", "section:I"),
+        ("section:I.3", "Examples Made of", "section:I"),
+        ("section:I.3.1", "Roses", "section:I.3"),
     ]
 
 

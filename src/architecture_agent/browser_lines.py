@@ -9,9 +9,10 @@ from architecture_agent.model import Page
 #   "https://learning.oreilly.com/library/view/.../ch02.html 6/73"
 # In the page layout the footer's page counter is three runs, so it can
 # also read "6 / 73".
+HEADER_START = r"^\d{1,2}/\d{1,2}/\d{2}, \d{1,2}:\d{2} [AP]M "  # date and time
 BROWSER_LINE = re.compile(
-    r"^\d{1,2}/\d{1,2}/\d{2}, \d{1,2}:\d{2} [AP]M "  # header: date, time, title
-    r"|^https?://\S+ \d+ ?/ ?\d+$"  # footer: url, page n/total
+    HEADER_START  # header: date, time, title
+    + r"|^https?://\S+ \d+ ?/ ?\d+$"  # footer: url, page n/total
 )
 
 
@@ -20,7 +21,7 @@ def is_browser_line(line: str) -> bool:
 
 
 # The header's title: "Part I. A Collection of Software Architecture Styles".
-HEADER_TITLE = re.compile(r"^\d{1,2}/\d{1,2}/\d{2}, \d{1,2}:\d{2} [AP]M (.+?) \| ")
+HEADER_TITLE = re.compile(HEADER_START + r"(.+?) \| ")
 
 
 def header_title(pages: list[Page]) -> str | None:
