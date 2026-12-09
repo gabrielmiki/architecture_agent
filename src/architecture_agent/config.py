@@ -38,15 +38,21 @@ def review_path() -> Path:
     return Path(os.environ.get("ARCH_AGENT_REVIEW", REPO_ROOT / "review"))
 
 
-# The model the gateway calls.
+# The models, named in one place. Sonnet answers by default; Haiku is for
+# decisions a cheap model can make; Opus is kept for evaluation runs.
 DEFAULT_MODEL = "claude-sonnet-5-5"
+CHEAP_MODEL = "claude-haiku-5-5"
+EVALUATION_MODEL = "claude-opus-5-5"
 
 # US dollars per million tokens: (input, output). The gateway prices every
 # call with this table, so a model missing from it cannot be called.
 # claude-sonnet-5 is here because the API may hand a refused request to it.
+# Haiku's price holds for prompts up to 100K tokens; longer ones cost more.
 PRICES_PER_MILLION = {
     "claude-sonnet-5-5": (2.00, 10.00),
     "claude-sonnet-5": (2.00, 10.00),
+    "claude-haiku-5-5": (0.10, 0.50),
+    "claude-opus-5-5": (4.00, 20.00),
 }
 
 
