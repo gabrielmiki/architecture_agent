@@ -392,3 +392,8 @@ def run_ingest(workspace):
 @pytest.fixture
 def run_review(workspace):
     return command_runner(workspace, "review")
+
+
+@pytest.fixture
+def run_ask(workspace):
+    return command_runner(workspace, "ask")

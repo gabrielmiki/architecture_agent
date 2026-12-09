@@ -58,6 +58,7 @@ def main() -> None:
     try:
         answer = ask(args.question, gateway)
     except GatewayError as error:
+        # Calls made before the error were still paid for: say so.
         print(gateway.summary())
         raise SystemExit(f"ask: {error}")
     print_answer(answer)

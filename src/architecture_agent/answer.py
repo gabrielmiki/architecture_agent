@@ -1,7 +1,9 @@
 """What every stage of the agent gives back for a question.
 
-All stages share one entry point, `ask(question, gateway) -> Answer`, so the
-evaluation can score any stage the same way. Later stages fill in more of the
+All stages share one entry point, `ask(question, session) -> Answer` in the
+spec, so the evaluation can score any stage the same way. Stage 1 has no
+memory, so its `ask` takes the model gateway and no session; the session
+joins at Stage 2, with episodic memory. Later stages fill in more of the
 answer: Stage 1 recalls nothing, and its trace holds only the model call.
 """
 

@@ -7,10 +7,6 @@ The model is the scripted responder; it answers the task "ask".
 
 import json
 
-import pytest
-
-from conftest import command_runner
-
 QUESTION = "What is the difference between a view and a viewtype?"
 
 
@@ -24,11 +20,6 @@ def script_answer(workspace, answer: str, cited: list[str]) -> None:
         "output_tokens": 120,
     }
     workspace["script"].write_text(json.dumps(script))
-
-
-@pytest.fixture
-def run_ask(workspace):
-    return command_runner(workspace, "ask")
 
 
 def test_answers_with_the_turns_trace_and_cost(workspace, run_ask):

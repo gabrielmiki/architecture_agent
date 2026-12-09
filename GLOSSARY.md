@@ -67,6 +67,23 @@ The summary checklist that closes a chapter of a source, kept as rules for revie
 **Discussion question**:
 A question from the end of a chapter of a source, used to quiz the owner and to seed the scorecard.
 
+## Answering
+
+**Turn**:
+One question from the owner and the agent's answer to it.
+_Avoid_: request, exchange
+
+**Answer**:
+What every stage gives back for a turn: the text, the sections it cites, the items recalled for it and its trace.
+_Avoid_: response, reply
+
+**Trace**:
+The list of steps the harness took for one turn, in order, so the owner can see how an answer was made.
+_Avoid_: log
+
+**Span**:
+One step in a trace, such as a model call; later stages add recall, tool and cache spans.
+
 ## Measurement
 
 **Evaluation set**:
