@@ -82,7 +82,7 @@ The list of steps the harness took for one turn, in order, so the owner can see 
 _Avoid_: log
 
 **Span**:
-One step in a trace, such as a model call; later stages add recall, tool and cache spans.
+One step in a trace, such as a model call, or a citation dropped because it names a section the model was not shown; later stages add recall, tool and cache spans.
 
 ## Measurement
 
