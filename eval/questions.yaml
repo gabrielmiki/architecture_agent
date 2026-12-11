@@ -1,0 +1,125 @@
+# The evaluation set: the questions every stage is scored on (issue #15).
+#
+# DRAFT by Claude, NOT yet reviewed by the owner. Each entry says:
+#   id          a discussion question of the book (referenced, never copied),
+#               or `own:N` for a question the owner wrote
+#   asks        a paraphrase of the question, so this file holds no book text
+#   sections    the sections that answer it: the runner scores citations
+#               against these (recall: how many were cited; precision: how
+#               many cited were expected)
+#   key_points  what a good answer says, in short paraphrases (optional)
+#   confidence  how sure the draft is of `sections`: high | medium | low
+#               (low = the discussion question goes beyond the chapter text)
+#   reviewed    the owner sets this to true after checking `sections`
+#
+# To review: read each question in the book (its id gives the chapter and
+# number), open the sections listed, and fix the list.
+
+questions:
+  - id: question:ch01:1
+    asks: What can a module view tell you, and not tell you, about data flow, control flow, and which modules interact?
+    sections: [section:1.2.2, section:1.5]
+    key_points:
+      - Module views show structure and dependencies, not runtime behaviour.
+      - Runtime flows belong to component-and-connector views.
+    confidence: medium
+    reviewed: false
+
+  - id: question:ch01:2
+    asks: Which module properties deserve their own notation conventions, and why?
+    sections: [section:1.2.3, section:1.4.1, section:1.4.2]
+    key_points:
+      - Properties such as origin or responsibilities guide implementation and analysis.
+    confidence: medium
+    reviewed: false
+
+  - id: question:ch01:3
+    asks: What specific kinds of dependency can the general depends-on relation stand for in a module view?
+    sections: [section:1.2.2]
+    confidence: high
+    reviewed: false
+
+  - id: question:ch01:4
+    asks: How do a module's responsibilities differ from the requirements it must satisfy?
+    sections: [section:1.2.1, section:1.2.3, section:1.3]
+    key_points:
+      - A responsibility is what the module contributes to the architecture.
+      - Requirements are traced to modules through their responsibilities.
+    confidence: medium
+    reviewed: false
+
+  - id: question:ch01:5
+    asks: Is every aggregate of modules itself a module?
+    sections: [section:1.2.1, section:1.2.2]
+    key_points:
+      - The is-part-of relation expresses aggregation.
+    confidence: low
+    reviewed: false
+
+  - id: question:ch01:6
+    asks: Should the libraries and frameworks a system depends on appear as modules in its module views?
+    sections: [section:1.2.1, section:1.2.2]
+    confidence: low
+    reviewed: false
+
+  - id: question:ch02:1
+    asks: Can a system not be described by a layered view, and what would that say about its allowed-to-use relation?
+    sections: [section:2.4.1, section:2.4.2]
+    confidence: medium
+    reviewed: false
+
+  - id: question:ch02:2
+    asks: How does a UML class diagram relate to the module styles of the chapter?
+    sections: [section:2.3.4, section:2.3.5, section:1.4.2]
+    key_points:
+      - Class diagrams often mix generalization, uses and decomposition.
+    confidence: medium
+    reviewed: false
+
+  - id: question:ch02:3
+    asks: Why does the book say generalization instead of inheritance, and how are the meanings of inheritance kinds of generalization?
+    sections: [section:2.3.1, section:2.3.2]
+    confidence: low
+    reviewed: false
+
+  - id: question:ch02:4
+    asks: In which module views would you show commercial off-the-shelf modules, and why?
+    sections: [section:1.2.3, section:2.1.2, section:2.4.2]
+    confidence: low
+    reviewed: false
+
+  - id: question:ch02:5
+    asks: When would you make an entity-relationship data model for a system with no database?
+    sections: [section:2.6.1, section:2.6.3, section:1.4.4]
+    confidence: medium
+    reviewed: false
+
+  - id: question:ch02:6
+    asks: Would you create an aspect view if the implementation does not use aspect-oriented programming?
+    sections: [section:2.5.1, section:2.5.3]
+    confidence: medium
+    reviewed: false
+
+  - id: question:ch02:7
+    asks: How do two real layered diagrams show the allowed-to-use relation, and how would you write the key for each?
+    sections: [section:2.4.4, section:2.4.2]
+    confidence: medium
+    reviewed: false
+
+  # The owner's own questions. These two are placeholders drafted from the
+  # chapters: replace them with questions you care about.
+  - id: own:1
+    asks: How does the layered style's allowed-to-use relation relate to the uses relation, and which is decided first?
+    sections: [section:2.2.5, section:2.4.1, section:2.4.5]
+    key_points:
+      - Allowed-to-use gives coarse rules first; the uses view emerges from implementation choices.
+    confidence: high
+    reviewed: false
+
+  - id: own:2
+    asks: Why is the mapping from a decomposition view to component-and-connector views many-to-many?
+    sections: [section:2.1.5, section:1.5]
+    key_points:
+      - One module can implement parts of several components, and one component can need several modules.
+    confidence: high
+    reviewed: false
