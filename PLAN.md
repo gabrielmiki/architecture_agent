@@ -23,6 +23,7 @@ Two goals carry equal weight: a useful agent, and learning how agents are built 
 | In git | Code, glossary, ADRs, `review/*.yaml`, and reviewed cards and concepts (paraphrased, short quotes) |
 | Python | 3.12 with `uv`, one project with dependency groups: `custom`, `memorizz`, `metaharness` |
 | Models | Sonnet 5.5 by default, Haiku 5.5 for routing (System One stand-in), Opus 5.5 for evaluation runs. Set in one config place |
+| Reaching Claude | The API by default; the Claude Code CLI with `ARCH_AGENT_RESPONDER=cli` on a machine with no API key ([ADR 0003](docs/adr/0003-claude-cli-responder-where-there-is-no-api-key.md)) |
 | Embeddings | all-MiniLM-L12-v2 throughout ([ADR 0002](docs/adr/0002-minilm-embeddings-with-small-to-big-retrieval.md)) |
 | Storage | SQLite with a vector extension behind a backend interface, then Oracle AI Database 26ai at Stage 6 in its own container `arch-agent-oracle-26ai`, schema `ARCH_AGENT` ([ADR 0001](docs/adr/0001-sqlite-first-oracle-at-stage-6.md)) |
 | OpenAI | A key is used in the MemoRizz tracks, so they behave as the course shows them |

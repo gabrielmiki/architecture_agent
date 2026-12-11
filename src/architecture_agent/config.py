@@ -1,5 +1,6 @@
-"""The one place that says where the books are, where generated data goes,
-and where the owner's review files live.
+"""The one place for the project's settings: where the books are, where
+generated data goes, where the owner's review files live, which models are
+used and what they cost, and how Claude is reached.
 
 Each path can be overridden with an environment variable (the tests do this).
 The books stay outside the repo; `data/` is inside it but gitignored;
@@ -60,3 +61,9 @@ def script_path() -> Path | None:
     """The scripted responder's replies, when the tests stand in for the model."""
     script = os.environ.get("ARCH_AGENT_SCRIPT")
     return Path(script) if script else None
+
+
+def responder_name() -> str:
+    """How Claude is reached when no script stands in for it: the name in
+    ARCH_AGENT_RESPONDER, "api" when it is not set. The gateway knows the names."""
+    return os.environ.get("ARCH_AGENT_RESPONDER", "api")

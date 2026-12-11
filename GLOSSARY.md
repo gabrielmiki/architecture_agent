@@ -112,6 +112,10 @@ _Avoid_: client, LLM wrapper
 The stand-in for the model in tests: it answers from a file of replies, offline and the same every time.
 _Avoid_: mock model, fake LLM
 
+**CLI responder**:
+The responder that reaches Claude through the Claude Code CLI and the owner's Claude login, on a machine with no API key. `ARCH_AGENT_RESPONDER=cli` picks it.
+_Avoid_: CLI backend, Claude Code mode
+
 **Quote check**:
 Code's check that a quote on a card appears in the section the card says it came from.
 _Avoid_: validation, verification
