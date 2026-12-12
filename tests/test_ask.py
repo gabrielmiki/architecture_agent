@@ -137,3 +137,12 @@ def test_a_chapter_not_ingested_is_refused(workspace, run_ask):
 
     assert result.returncode != 0
     assert "not ingested" in result.stderr
+
+
+def test_the_schema_limits_citations_to_the_ids_the_model_was_shown():
+    from architecture_agent.stages.stage_01_single_turn import schema_citing
+
+    schema = schema_citing([{"id": "section:2.1"}, {"id": "section:2.2"}])
+
+    items = schema["properties"]["cited_sections"]["items"]
+    assert items["enum"] == ["section:2.1", "section:2.2"]

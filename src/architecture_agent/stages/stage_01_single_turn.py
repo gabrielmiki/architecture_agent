@@ -11,6 +11,7 @@ labelled with its id, and the printed tokens show what that costs.
 """
 
 import argparse
+import json
 from collections.abc import Callable
 
 from architecture_agent.answer import Answer, Span, model_span, print_answer
@@ -53,6 +54,18 @@ SCHEMA = {
 }
 
 
+def schema_citing(sections: list[Section]) -> dict:
+    """SCHEMA, with cited_sections limited to the ids the model was shown. Told
+    only in words, the model wrote "2.1.5" for "section:2.1.5" and every
+    citation was dropped."""
+    schema = json.loads(json.dumps(SCHEMA))
+    schema["properties"]["cited_sections"]["items"] = {
+        "type": "string",
+        "enum": [s["id"] for s in sections],
+    }
+    return schema
+
+
 def ask(
     question: str, gateway: ModelGateway, sections: list[Section] | None = None
 ) -> Answer:
@@ -63,7 +76,10 @@ def ask(
         request = Request("ask", SYSTEM, question, SCHEMA)
     else:
         request = Request(
-            "ask", SYSTEM_WITH_CHAPTER, chapter_prompt(question, sections), SCHEMA
+            "ask",
+            SYSTEM_WITH_CHAPTER,
+            chapter_prompt(question, sections),
+            schema_citing(sections),
         )
     output = gateway.ask_json(request)
     turn_calls = gateway.calls[calls_before:]
