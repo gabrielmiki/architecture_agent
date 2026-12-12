@@ -87,7 +87,7 @@ One step in a trace, such as a model call, or a citation dropped because it name
 ## Measurement
 
 **Evaluation set**:
-A small set of questions, each with the sections that hold its answer, used to score every stage against the one before.
+A small set of questions, each with the sections that hold its answer, used to score every stage against the one before. A stage's score is the average, over the questions, of recall (the share of expected sections it cited) and precision (the share of cited sections that were expected).
 _Avoid_: test set, benchmark
 
 **Scorecard**:

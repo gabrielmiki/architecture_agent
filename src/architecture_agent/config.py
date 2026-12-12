@@ -39,6 +39,17 @@ def review_path() -> Path:
     return Path(os.environ.get("ARCH_AGENT_REVIEW", REPO_ROOT / "review"))
 
 
+def eval_path() -> Path:
+    """The evaluation set (committed): the questions every stage is scored on."""
+    return Path(os.environ.get("ARCH_AGENT_EVAL", REPO_ROOT / "eval" / "questions.yaml"))
+
+
+def results_path() -> Path:
+    """Folder of the evaluation runs, one file per stage (gitignored, as the
+    answers rest on the book)."""
+    return data_path() / "evaluation"
+
+
 # The models, named in one place. Sonnet answers by default; Haiku is for
 # decisions a cheap model can make; Opus is kept for evaluation runs.
 DEFAULT_MODEL = "claude-sonnet-5-5"

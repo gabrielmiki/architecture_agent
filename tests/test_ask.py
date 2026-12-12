@@ -10,19 +10,9 @@ import json
 import pytest
 import yaml
 
+from conftest import approve_everything, script_answer
+
 QUESTION = "What is the difference between a view and a viewtype?"
-
-
-def script_answer(workspace, answer: str, cited: list[str]) -> None:
-    """Make the scripted model answer the question with these words and
-    citations, pretending to use 900 input and 120 output tokens."""
-    script = json.loads(workspace["script"].read_text())
-    script["ask"] = {
-        "output": {"answer": answer, "cited_sections": cited},
-        "input_tokens": 900,
-        "output_tokens": 120,
-    }
-    workspace["script"].write_text(json.dumps(script))
 
 
 def test_answers_with_the_turns_trace_and_cost(workspace, run_ask):
@@ -51,20 +41,6 @@ def test_without_a_knowledge_base_no_section_is_cited(workspace, run_ask):
 
 
 # --- With the whole chapter in the prompt ---------------------------------
-
-
-def approve_everything(workspace, run_review, chapter: str = "ch02") -> None:
-    """Ingest the chapter and approve every item of its review."""
-    from architecture_agent.review_store import REVIEWED_FILES
-
-    folder = workspace["data"] / "ingest" / chapter
-    ids = [
-        item["id"]
-        for name in REVIEWED_FILES.values()
-        for item in json.loads((folder / name).read_text())
-    ]
-    result = run_review(chapter, "approve", *ids)
-    assert result.returncode == 0, result.stderr
 
 
 @pytest.fixture

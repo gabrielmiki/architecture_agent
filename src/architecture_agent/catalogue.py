@@ -40,6 +40,15 @@ def chapter_number(chapter: str) -> str:
     return chapter_title_prefix(chapter).removesuffix(". ").split()[-1]
 
 
+def chapter_of_section(section_id: str) -> str:
+    """The chapter a section id belongs to: "ch02" for "section:2.4.1"."""
+    number = section_id.removeprefix("section:").split(".")[0]
+    for chapter in CHAPTER_PREFIXES:
+        if chapter_number(chapter) == number:
+            return chapter
+    raise ChapterError(f"{section_id!r} is in no chapter of the catalogue")
+
+
 def chapter_title_prefix(chapter: str) -> str:
     """What starts the chapter's title line, and its PDF's name: "2. ", "Part I. "."""
     require_known_chapter(chapter)

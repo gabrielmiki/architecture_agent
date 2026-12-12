@@ -11,6 +11,7 @@ labelled with its id, and the printed tokens show what that costs.
 """
 
 import argparse
+from collections.abc import Callable
 
 from architecture_agent.answer import Answer, Span, model_span, print_answer
 from architecture_agent.catalogue import ChapterError
@@ -75,6 +76,13 @@ def ask(
         if named not in shown_sections:
             trace.append(Span("dropped", f"{named} is not a section it was shown"))
     return Answer(text=output["answer"], cited_sections=cited, recalled=[], trace=trace)
+
+
+def answerer(gateway: ModelGateway, chapters: list[str]) -> Callable[[str], Answer]:
+    """Stage 1 as the evaluation runs it: every section of these chapters in
+    each question's prompt."""
+    sections = [s for chapter in chapters for s in load_chapter_sections(chapter)]
+    return lambda question: ask(question, gateway, sections)
 
 
 def main() -> None:

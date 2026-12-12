@@ -18,6 +18,8 @@ import pytest
 from fpdf import FPDF
 from PIL import Image
 
+from architecture_agent.review_store import REVIEWED_FILES
+
 HEADER = "12/1/26, 10:55 AM 2. A Made-Up Chapter | An Invented Book"
 FOOTER = "https://example.com/library/view/invented-book/ch02.html {page}/3"
 
@@ -360,7 +362,7 @@ def without_credentials(env) -> dict[str, str]:
     return {name: value for name, value in env.items() if not name.startswith("ANTHROPIC_")}
 
 
-def command_runner(workspace, name: str):
+def command_runner(workspace, name: str, **extra_env: str):
     """Run one of the project's real commands against the workspace, like a
     user would.
 
@@ -375,6 +377,7 @@ def command_runner(workspace, name: str):
             "ARCH_AGENT_DATA": str(workspace["data"]),
             "ARCH_AGENT_SCRIPT": str(workspace["script"]),
             "ARCH_AGENT_REVIEW": str(workspace["review"]),
+            **extra_env,
         }
         command = Path(sys.executable).parent / name
         return subprocess.run(
@@ -397,3 +400,34 @@ def run_review(workspace):
 @pytest.fixture
 def run_ask(workspace):
     return command_runner(workspace, "ask")
+
+
+@pytest.fixture
+def command_runner_for(workspace):
+    """`command_runner_for("evaluate", ARCH_AGENT_EVAL=...)`: a real command
+    with extra settings."""
+    return lambda name, **extra_env: command_runner(workspace, name, **extra_env)
+
+
+def script_answer(workspace, answer: str, cited: list[str]) -> None:
+    """Make the scripted model answer the question with these words and
+    citations, pretending to use 900 input and 120 output tokens."""
+    script = json.loads(workspace["script"].read_text())
+    script["ask"] = {
+        "output": {"answer": answer, "cited_sections": cited},
+        "input_tokens": 900,
+        "output_tokens": 120,
+    }
+    workspace["script"].write_text(json.dumps(script))
+
+
+def approve_everything(workspace, run_review, chapter: str = "ch02") -> None:
+    """Ingest the chapter and approve every item of its review."""
+    folder = workspace["data"] / "ingest" / chapter
+    ids = [
+        item["id"]
+        for name in REVIEWED_FILES.values()
+        for item in json.loads((folder / name).read_text())
+    ]
+    result = run_review(chapter, "approve", *ids)
+    assert result.returncode == 0, result.stderr
