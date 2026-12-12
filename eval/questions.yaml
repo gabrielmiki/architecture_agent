@@ -1,6 +1,6 @@
 # The evaluation set: the questions every stage is scored on (issue #15).
 #
-# Drafted by Claude and reviewed by the owner (own:1 is still to check).
+# Drafted by Claude and reviewed by the owner.
 # Each entry says:
 #   id          a discussion question of the book (referenced, never copied),
 #               or `own:N` for a question the owner wrote
@@ -144,7 +144,7 @@ questions:
     key_points:
       - Allowed-to-use gives coarse rules first; the uses view emerges from implementation choices.
     confidence: high
-    reviewed: false  # swapped in by Claude to replace a duplicate of ch01:5: owner to check
+    reviewed: true
 
   - id: own:2
     asks: Should my aggregate module hide its submodules' interfaces completely, or expose a curated subset?
