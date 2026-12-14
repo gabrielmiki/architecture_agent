@@ -6,7 +6,7 @@ every backend must pass.
 """
 
 from collections.abc import Mapping
-from typing import Protocol
+from typing import Protocol, TypedDict
 
 from architecture_agent.review_store import REVIEWED_FILES
 
@@ -17,6 +17,14 @@ Item = Mapping[str, object]  # anything with a stable "id"
 KINDS = ("sections", "passages", *REVIEWED_FILES)
 
 KnowledgeBase = dict[str, list[Item]]  # items by kind
+
+
+class Hit(TypedDict):
+    """A passage that matches a question."""
+
+    id: str  # the passage's id
+    score: float  # how close it is to the question: 1 is the same meaning
+    section_id: str  # the section the passage was cut from
 
 
 class KnowledgeError(Exception):
@@ -42,4 +50,8 @@ class KnowledgeBackend(Protocol):
 
     def get(self, item_id: str) -> Item | None:
         """The item with this stable id, or None if there is none."""
+        ...
+
+    def search(self, question: str, k: int) -> list[Hit]:
+        """The k passages closest in meaning to the question, closest first."""
         ...

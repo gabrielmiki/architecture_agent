@@ -7,15 +7,20 @@ from the approved output, with the owner's corrections applied. Sections and
 passages have no verdict of their own, so they follow the Stage 1 rule: a
 chapter with an item pending or changed is refused, and nothing is loaded.
 
+Passages are embedded as they are loaded (see embedder.py), and a passage
+longer than the model reads is warned about.
+
 A load replaces the whole knowledge base, so an item that is no longer
 approved is gone afterwards. A concept that two chapters define loads once,
 with each chapter's definition.
 """
 
 import argparse
+import sys
 
 from architecture_agent import config, step_files
 from architecture_agent.catalogue import CHAPTER_PREFIXES, ChapterError
+from architecture_agent.embedder import Embedder, embedder_from_environment
 from architecture_agent.ingest import STEPS, read_outputs
 from architecture_agent.knowledge_base import Item, KnowledgeBase, KnowledgeError
 from architecture_agent.review_store import approved_output, load_review
@@ -77,6 +82,19 @@ def build_knowledge(chapters: list[str]) -> KnowledgeBase:
     return knowledge
 
 
+def warn_of_cut_passages(passages: list[Item], embedder: Embedder) -> None:
+    """The model reads only its first max_tokens tokens: a longer passage is
+    embedded without its end, so its end cannot be searched."""
+    for passage in passages:
+        tokens = embedder.count_tokens(str(passage["text"]))
+        if tokens > embedder.max_tokens:
+            print(
+                f"warning: {passage['id']} has {tokens} tokens and the model reads"
+                f" {embedder.max_tokens} tokens: the end is cut off",
+                file=sys.stderr,
+            )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Load reviewed chapters into the knowledge base.")
     parser.add_argument("chapters", nargs="*", help="chapter ids, e.g. ch02; default: every ingested chapter")
@@ -89,8 +107,10 @@ def main() -> None:
         knowledge = build_knowledge(chapters)
     except (ChapterError, ChapterNotReady) as error:
         raise SystemExit(f"load: {error}")
+    embedder = embedder_from_environment()
+    warn_of_cut_passages(knowledge["passages"], embedder)
     try:
-        SqliteBackend(config.knowledge_path()).load(knowledge)
+        SqliteBackend(config.knowledge_path(), embedder).load(knowledge)
     except KnowledgeError as error:
         raise SystemExit(f"load: {error}")
 

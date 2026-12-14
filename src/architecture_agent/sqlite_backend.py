@@ -1,6 +1,7 @@
 """The SQLite knowledge backend: every item is a row, its JSON keyed by its id.
 
-The vector extension joins at #18, when passages are embedded.
+Passages are also embedded, and their vectors kept in a `sqlite-vec` table,
+so a question can be matched to the closest passages.
 """
 
 import json
@@ -8,12 +9,23 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-from architecture_agent.knowledge_base import Item, KnowledgeBase, require_unique_ids
+import sqlite_vec
+
+from architecture_agent.embedder import Embedder
+from architecture_agent.knowledge_base import Hit, Item, KnowledgeBase, require_unique_ids
 
 
 class SqliteBackend:
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, embedder: Embedder):
         self.path = path
+        self.embedder = embedder
+
+    def connect(self) -> sqlite3.Connection:
+        db = sqlite3.connect(self.path)
+        db.enable_load_extension(True)
+        sqlite_vec.load(db)
+        db.enable_load_extension(False)
+        return db
 
     def load(self, knowledge: KnowledgeBase) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -23,7 +35,9 @@ class SqliteBackend:
             for kind, items in knowledge.items()
             for item in items
         ]
-        with closing(sqlite3.connect(self.path)) as db:
+        passages = knowledge.get("passages", [])
+        vectors = self.embedder.embed([str(passage["text"]) for passage in passages])
+        with closing(self.connect()) as db:
             with db:  # one transaction: it is rolled back if anything fails
                 db.execute(
                     "CREATE TABLE IF NOT EXISTS items"
@@ -31,8 +45,41 @@ class SqliteBackend:
                 )
                 db.execute("DELETE FROM items")
                 db.executemany("INSERT INTO items (id, kind, body) VALUES (?, ?, ?)", rows)
+                # Dropped and made again: the vectors' length is the embedder's.
+                db.execute("DROP TABLE IF EXISTS passage_vectors")
+                db.execute(
+                    "CREATE VIRTUAL TABLE passage_vectors USING vec0("
+                    f"id TEXT PRIMARY KEY, embedding float[{self.embedder.dimensions}]"
+                    " distance_metric=cosine)"
+                )
+                db.executemany(
+                    "INSERT INTO passage_vectors (id, embedding) VALUES (?, ?)",
+                    [
+                        (passage["id"], sqlite_vec.serialize_float32(vector))
+                        for passage, vector in zip(passages, vectors)
+                    ],
+                )
 
     def get(self, item_id: str) -> Item | None:
-        with closing(sqlite3.connect(self.path)) as db:
+        with closing(self.connect()) as db:
             row = db.execute("SELECT body FROM items WHERE id = ?", (item_id,)).fetchone()
         return json.loads(row[0]) if row else None
+
+    def search(self, question: str, k: int) -> list[Hit]:
+        [vector] = self.embedder.embed([question])
+        with closing(self.connect()) as db:
+            rows = db.execute(
+                "SELECT passage_vectors.id, passage_vectors.distance, items.body"
+                " FROM passage_vectors JOIN items ON items.id = passage_vectors.id"
+                " WHERE embedding MATCH ? AND k = ?"
+                " ORDER BY distance",
+                (sqlite_vec.serialize_float32(vector), k),
+            ).fetchall()
+        return [
+            {
+                "id": passage_id,
+                "score": 1 - distance,
+                "section_id": json.loads(body)["section_id"],
+            }
+            for passage_id, distance, body in rows
+        ]

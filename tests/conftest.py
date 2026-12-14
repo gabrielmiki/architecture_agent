@@ -367,7 +367,8 @@ def command_runner(workspace, name: str, **extra_env: str):
     user would.
 
     The model is the scripted responder, and no credential reaches the
-    command: a test can never call the real API.
+    command: a test can never call the real API. The embedder is the
+    stand-in, so a test can never download the real model's weights.
     """
 
     def run(*args: str) -> subprocess.CompletedProcess:
@@ -377,6 +378,7 @@ def command_runner(workspace, name: str, **extra_env: str):
             "ARCH_AGENT_DATA": str(workspace["data"]),
             "ARCH_AGENT_SCRIPT": str(workspace["script"]),
             "ARCH_AGENT_REVIEW": str(workspace["review"]),
+            "ARCH_AGENT_EMBEDDER": "words",  # the real model needs a download
             **extra_env,
         }
         command = Path(sys.executable).parent / name

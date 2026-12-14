@@ -8,12 +8,14 @@ BACKENDS. The knowledge base here is made up: it holds no book text.
 
 import pytest
 
+from architecture_agent.embedder import WordBagEmbedder
 from architecture_agent.knowledge_base import KINDS, KnowledgeError
 from architecture_agent.sqlite_backend import SqliteBackend
 
 
 def sqlite_backend(tmp_path):
-    return SqliteBackend(tmp_path / "knowledge.sqlite")
+    # The stand-in embedder: no model weights, so the suite runs offline.
+    return SqliteBackend(tmp_path / "knowledge.sqlite", WordBagEmbedder())
 
 
 BACKENDS = [pytest.param(sqlite_backend, id="sqlite")]
@@ -118,3 +120,66 @@ def test_two_items_with_one_id_are_refused_and_the_stored_knowledge_stays(backen
         backend.load({**twice, "questions": []})
 
     assert backend.get("question:ch09:1") == KNOWLEDGE["questions"][0]
+
+
+# --- Search by meaning ------------------------------------------------------
+
+# Three passages, each about one thing. The stand-in embedder matches shared
+# words, so each question below is written to share words with one passage.
+PASSAGES = {
+    "passages": [
+        {
+            "id": "passage:9.1:1",
+            "section_id": "section:9.1",
+            "text": "9.1 Moss\nMoss grows on damp stones in the shade.",
+        },
+        {
+            "id": "passage:9.2:1",
+            "section_id": "section:9.2",
+            "text": "9.2 Ferns\nFerns unroll their young leaves in spring.",
+        },
+        {
+            "id": "passage:9.3:1",
+            "section_id": "section:9.3",
+            "text": "9.3 Lichen\nLichen is a partnership of fungus and algae on bare rock.",
+        },
+    ]
+}
+
+
+def test_a_question_brings_back_the_passage_and_section_that_answer_it(backend):
+    backend.load(PASSAGES)
+
+    [best, *_] = backend.search("Where does moss grow on damp stones?", k=3)
+
+    assert best["id"] == "passage:9.1:1"
+    assert best["section_id"] == "section:9.1"
+    assert 0 < best["score"] <= 1
+
+
+def test_hits_come_closest_first_and_k_limits_how_many(backend):
+    backend.load(PASSAGES)
+
+    hits = backend.search("Which fungus and algae live on bare rock?", k=3)
+
+    assert hits[0]["section_id"] == "section:9.3"
+    scores = [hit["score"] for hit in hits]
+    assert scores == sorted(scores, reverse=True)
+    assert len(backend.search("Which fungus and algae live on bare rock?", k=2)) == 2
+
+
+def test_a_passage_left_out_of_a_later_load_is_no_longer_found(backend):
+    backend.load(PASSAGES)
+    without_moss = {"passages": PASSAGES["passages"][1:]}
+
+    backend.load(without_moss)
+
+    ids = [hit["id"] for hit in backend.search("Where does moss grow on damp stones?", k=3)]
+    assert "passage:9.1:1" not in ids
+    assert len(ids) == 2
+
+
+def test_a_knowledge_base_without_passages_finds_nothing(backend):
+    backend.load({"sections": KNOWLEDGE["sections"]})
+
+    assert backend.search("Where does moss grow?", k=3) == []

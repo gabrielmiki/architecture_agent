@@ -79,6 +79,12 @@ def script_path() -> Path | None:
     return Path(script) if script else None
 
 
+def embedder_name() -> str:
+    """Which embedder turns text into vectors: the name in ARCH_AGENT_EMBEDDER,
+    "minilm" (the real model) when it is not set. The embedder module knows the names."""
+    return os.environ.get("ARCH_AGENT_EMBEDDER", "minilm")
+
+
 def responder_name() -> str:
     """How Claude is reached when no script stands in for it: the name in
     ARCH_AGENT_RESPONDER, "api" when it is not set. The gateway knows the names."""

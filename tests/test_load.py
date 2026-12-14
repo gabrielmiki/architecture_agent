@@ -8,6 +8,7 @@ is read back through the backend contract, never through SQL.
 import pytest
 import yaml
 
+from architecture_agent.embedder import WordBagEmbedder
 from architecture_agent.sqlite_backend import SqliteBackend
 from conftest import approve_everything
 
@@ -28,7 +29,7 @@ def run_load(workspace, command_runner_for):
 @pytest.fixture
 def stored(workspace):
     """The knowledge base the command wrote, through the contract."""
-    return SqliteBackend(workspace["data"] / "knowledge.sqlite")
+    return SqliteBackend(workspace["data"] / "knowledge.sqlite", WordBagEmbedder())
 
 
 def test_every_kind_of_item_is_loaded_and_fetched_by_its_id(reviewed, run_load, stored):
@@ -154,3 +155,36 @@ def test_without_an_ingested_chapter_nothing_is_loaded(workspace, run_load):
 
     assert result.returncode != 0
     assert "no chapter is ingested" in result.stderr
+
+
+def test_loaded_passages_can_be_searched_by_meaning(reviewed, run_load, stored):
+    run_load()
+
+    [best, *_] = stored.search("What keeps the goats out of the garden?", k=3)
+
+    assert best["section_id"] == "section:2.1.3"
+    assert best["id"].startswith("passage:2.1.3:")
+
+
+def test_a_passage_the_model_would_cut_short_is_warned_about(reviewed, run_load):
+    result = run_load()
+
+    assert result.returncode == 0, result.stderr
+    # Section 2.1.2 has one sentence of more than 90 words: it cannot be split.
+    assert "warning: passage:2.1.2:" in result.stderr
+    assert "90 tokens" in result.stderr
+    assert "passage:2.1.1:1" not in result.stderr
+
+
+def test_no_warning_when_every_passage_fits(reviewed, run_load):
+    result = run_load("ch01")
+
+    assert result.returncode == 0, result.stderr
+    assert "warning" not in result.stderr
+
+
+def test_an_unknown_embedder_is_refused(reviewed, command_runner_for):
+    result = command_runner_for("load", ARCH_AGENT_EMBEDDER="nonsense")()
+
+    assert result.returncode != 0
+    assert "ARCH_AGENT_EMBEDDER must be one of" in result.stderr
