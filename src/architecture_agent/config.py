@@ -73,6 +73,11 @@ PRICES_PER_MILLION = {
 }
 
 
+# How many passages a search brings back at Stage 2. One setting: change it
+# only after looking at the evaluation scores.
+RECALL_PASSAGES = 5
+
+
 def script_path() -> Path | None:
     """The scripted responder's replies, when the tests stand in for the model."""
     script = os.environ.get("ARCH_AGENT_SCRIPT")

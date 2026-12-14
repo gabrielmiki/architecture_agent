@@ -6,15 +6,15 @@ the book's sections: this is the baseline every later stage is measured
 against. With `--chapter`, every section of the chapter is in the prompt,
 labelled with its id, and the printed tokens show what that costs.
 
-    uv run ask "What is a viewtype?"
-    uv run ask --chapter ch02 "What is a viewtype?"
+    uv run ask --stage 1 "What is a viewtype?"
+    uv run ask --stage 1 --chapter ch02 "What is a viewtype?"
 """
 
 import argparse
 import json
 from collections.abc import Callable
 
-from architecture_agent.answer import Answer, Span, model_span, print_answer
+from architecture_agent.answer import Answer, keep_shown, model_span, print_answer
 from architecture_agent.catalogue import ChapterError
 from architecture_agent.gateway import (
     GatewayError,
@@ -83,14 +83,9 @@ def ask(
         )
     output = gateway.ask_json(request)
     turn_calls = gateway.calls[calls_before:]
-    # Only a section the model was shown can be cited. Without a chapter it
-    # was shown none, so any id it names is made up.
-    shown_sections = {s["id"] for s in sections or []}
-    cited = [s for s in output["cited_sections"] if s in shown_sections]
-    trace = [model_span(call) for call in turn_calls]
-    for named in output["cited_sections"]:
-        if named not in shown_sections:
-            trace.append(Span("dropped", f"{named} is not a section it was shown"))
+    # Without a chapter the model was shown no section, so any id it names is made up.
+    cited, dropped = keep_shown(output["cited_sections"], {s["id"] for s in sections or []})
+    trace = [model_span(call) for call in turn_calls] + dropped
     return Answer(text=output["answer"], cited_sections=cited, recalled=[], trace=trace)
 
 
@@ -101,11 +96,11 @@ def answerer(gateway: ModelGateway, chapters: list[str]) -> Callable[[str], Answ
     return lambda question: ask(question, gateway, sections)
 
 
-def main() -> None:
+def main(argv: list[str]) -> None:
     parser = argparse.ArgumentParser(description="Ask the model one question (Stage 1).")
     parser.add_argument("question")
     parser.add_argument("--chapter", help="put this whole chapter in the prompt, e.g. ch02")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     try:
         sections = load_chapter_sections(args.chapter) if args.chapter else None

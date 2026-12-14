@@ -77,12 +77,16 @@ _Avoid_: request, exchange
 What every stage gives back for a turn: the text, the sections it cites, the items recalled for it and its trace.
 _Avoid_: response, reply
 
+**Recalled**:
+The sections a search brought in front of the model for a turn: the whole section of each matching passage, each once. Not the evaluation's recall, which is the share of expected sections that were cited.
+_Avoid_: retrieved, fetched
+
 **Trace**:
 The list of steps the harness took for one turn, in order, so the owner can see how an answer was made.
 _Avoid_: log
 
 **Span**:
-One step in a trace, such as a model call, or a citation dropped because it names a section the model was not shown; later stages add recall, tool and cache spans.
+One step in a trace, such as a model call, or a citation dropped because it names a section the model was not shown; a recall span (from Stage 2) lists the sections recalled and their scores; later stages add tool and cache spans.
 
 ## Measurement
 

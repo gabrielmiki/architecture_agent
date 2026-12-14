@@ -135,3 +135,59 @@ def test_an_unknown_stage_is_refused(evaluation):
     result = run_evaluate("stage_99")
 
     assert result.returncode != 0
+
+
+# --- Stage 2: the sections come from a search of the loaded knowledge base ---
+
+# Shares its words with sections 2.1.1 and 2.1.2, so both are recalled.
+HEDGE_QUESTION = "A hedge is a row of bushes. Its elements are bushes, planted in a row."
+
+
+@pytest.fixture
+def memory_evaluation(workspace, evaluation, command_runner_for):
+    """The same evaluation as above, with the knowledge base loaded, and
+    questions that find the sections the scripted model cites."""
+    run_evaluate, questions = evaluation
+    asking = json.loads(json.dumps(QUESTIONS))
+    for question in asking["questions"]:
+        question["asks"] = HEDGE_QUESTION
+    questions.write_text(yaml.safe_dump(asking))
+    assert command_runner_for("load")().returncode == 0
+    return run_evaluate
+
+
+def test_stage_2_scores_the_sections_it_recalled_and_cited(memory_evaluation):
+    result = memory_evaluation("stage_02")
+
+    assert result.returncode == 0, result.stderr
+    # the scores of stage_01's run above, as the scripted model cites the same sections
+    assert "recall 0.50, precision 0.50 over 3 questions" in result.stdout
+    assert "own:2  recall 1.00, precision 1.00" in result.stdout
+
+
+def test_stage_2_is_compared_with_stage_1(workspace, memory_evaluation):
+    script_answer(workspace, "An answer.", [])  # Stage 1 cites nothing
+    assert memory_evaluation("stage_01").returncode == 0
+    script_answer(workspace, "An answer.", CITED)
+
+    result = memory_evaluation("stage_02")
+
+    assert "against stage_01: recall 0.00 -> 0.50 (+0.50), precision 0.00 -> 0.50 (+0.50)" in result.stdout
+    assert (workspace["data"] / "evaluation" / "stage_01.json").exists()  # still there
+
+
+def test_stage_2_cites_nothing_a_question_did_not_recall(workspace, memory_evaluation):
+    script_answer(workspace, "An answer.", ["section:1.2"])  # the lawns: recalled by no question
+
+    result = memory_evaluation("stage_02")
+
+    assert "recall 0.00, precision 0.00 over 3 questions" in result.stdout
+
+
+def test_stage_2_without_a_loaded_knowledge_base_says_to_load(evaluation):
+    run_evaluate, _ = evaluation
+
+    result = run_evaluate("stage_02")
+
+    assert result.returncode != 0
+    assert "run `load` first" in result.stderr

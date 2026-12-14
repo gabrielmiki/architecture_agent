@@ -35,6 +35,14 @@ def model_span(call: Call) -> Span:
     )
 
 
+def keep_shown(named: list[str], shown: set[str]) -> tuple[list[str], list[Span]]:
+    """The cited sections the model was shown, and a span for each it made up.
+    Only a section it was shown can be cited."""
+    kept = [s for s in named if s in shown]
+    dropped = [Span("dropped", f"{s} is not a section it was shown") for s in named if s not in shown]
+    return kept, dropped
+
+
 def print_answer(answer: Answer) -> None:
     """The answer, its citations and its trace, as the `ask` command shows them."""
     print(answer.text)

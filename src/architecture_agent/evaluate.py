@@ -31,13 +31,14 @@ from architecture_agent.gateway import (
     ModelGateway,
     gateway_from_environment,
 )
-from architecture_agent.stages import stage_01_single_turn
+from architecture_agent.stages import stage_01_single_turn, stage_02_memory
 from architecture_agent.whole_chapter import ChapterNotReady
 
 # The stages the runner can score: each builds, from the gateway and the
 # chapters the questions are about, the function that answers a question.
 STAGES: dict[str, Callable[[ModelGateway, list[str]], Callable[[str], Answer]]] = {
     "stage_01": stage_01_single_turn.answerer,
+    "stage_02": stage_02_memory.answerer,
 }
 
 
@@ -141,7 +142,7 @@ def main() -> None:
     gateway = gateway_from_environment()
     try:
         answer_question = STAGES[args.stage](gateway, chapters_of(questions))
-    except (ChapterError, ChapterNotReady) as error:
+    except (ChapterError, ChapterNotReady, stage_02_memory.MemoryNotLoaded) as error:
         raise SystemExit(f"evaluate: {error}")
     try:
         scores = [score(q, answer_question(q.asks)) for q in questions]

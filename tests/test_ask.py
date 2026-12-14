@@ -10,9 +10,16 @@ import json
 import pytest
 import yaml
 
-from conftest import approve_everything, script_answer
+from conftest import approve_everything, command_runner, script_answer
 
 QUESTION = "What is the difference between a view and a viewtype?"
+
+
+@pytest.fixture
+def run_ask(workspace):
+    """`ask --stage 1`: the newest stage is Stage 2 (see test_ask_memory.py)."""
+    run = command_runner(workspace, "ask")
+    return lambda *args: run("--stage", "1", *args)
 
 
 def test_answers_with_the_turns_trace_and_cost(workspace, run_ask):
