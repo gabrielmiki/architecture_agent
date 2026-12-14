@@ -10,6 +10,9 @@ chapter with an item pending or changed is refused, and nothing is loaded.
 Passages are embedded as they are loaded (see embedder.py), and a passage
 longer than the model reads is warned about.
 
+The owner's how-to notes (`notes/*.md`, see notes.py) are loaded too; a note
+that cannot be used refuses the load.
+
 A load replaces the whole knowledge base, so an item that is no longer
 approved is gone afterwards. A concept that two chapters define loads once,
 with each chapter's definition.
@@ -23,6 +26,7 @@ from architecture_agent.catalogue import CHAPTER_PREFIXES, ChapterError
 from architecture_agent.embedder import Embedder, embedder_from_environment
 from architecture_agent.ingest import STEPS, read_outputs
 from architecture_agent.knowledge_base import Item, KnowledgeBase, KnowledgeError
+from architecture_agent.notes import NoteError, read_notes
 from architecture_agent.review_store import approved_output, load_review
 from architecture_agent.sqlite_backend import SqliteBackend
 from architecture_agent.whole_chapter import (
@@ -105,7 +109,8 @@ def main() -> None:
         raise SystemExit("load: no chapter is ingested: run `ingest <chapter>` first")
     try:
         knowledge = build_knowledge(chapters)
-    except (ChapterError, ChapterNotReady) as error:
+        knowledge["notes"] = read_notes()
+    except (ChapterError, ChapterNotReady, NoteError) as error:
         raise SystemExit(f"load: {error}")
     embedder = embedder_from_environment()
     warn_of_cut_passages(knowledge["passages"], embedder)

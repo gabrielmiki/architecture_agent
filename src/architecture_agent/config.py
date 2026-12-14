@@ -39,6 +39,11 @@ def review_path() -> Path:
     return Path(os.environ.get("ARCH_AGENT_REVIEW", REPO_ROOT / "review"))
 
 
+def notes_path() -> Path:
+    """Folder of the owner's how-to notes (committed)."""
+    return Path(os.environ.get("ARCH_AGENT_NOTES", REPO_ROOT / "notes"))
+
+
 def knowledge_path() -> Path:
     """The knowledge base's SQLite file (gitignored with the rest of data/)."""
     return data_path() / "knowledge.sqlite"

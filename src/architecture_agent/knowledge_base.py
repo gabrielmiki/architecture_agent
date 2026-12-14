@@ -13,8 +13,8 @@ from architecture_agent.review_store import REVIEWED_FILES
 Item = Mapping[str, object]  # anything with a stable "id"
 
 # What a knowledge base holds, by kind: the sections and passages of the
-# chapters, and the items the owner reviews.
-KINDS = ("sections", "passages", *REVIEWED_FILES)
+# chapters, the items the owner reviews, and the owner's how-to notes.
+KINDS = ("sections", "passages", *REVIEWED_FILES, "notes")
 
 KnowledgeBase = dict[str, list[Item]]  # items by kind
 
@@ -62,6 +62,10 @@ class KnowledgeBackend(Protocol):
 
     def search(self, question: str, k: int) -> list[Hit]:
         """The k passages closest in meaning to the question, closest first."""
+        ...
+
+    def notes(self) -> list[Item]:
+        """Every how-to note, in the order of their ids; none if none was loaded."""
         ...
 
     # Study sessions (episodic memory) are kept beside the knowledge base, not

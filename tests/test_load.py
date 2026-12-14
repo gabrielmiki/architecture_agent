@@ -188,3 +188,72 @@ def test_an_unknown_embedder_is_refused(reviewed, command_runner_for):
 
     assert result.returncode != 0
     assert "ARCH_AGENT_EMBEDDER must be one of" in result.stderr
+
+
+# --- How-to notes -----------------------------------------------------------
+
+
+def write_note(workspace, name, text):
+    workspace["notes"].mkdir(exist_ok=True)
+    (workspace["notes"] / f"{name}.md").write_text(text)
+
+
+def test_every_note_file_is_loaded_with_its_title_and_text(workspace, reviewed, run_load, stored):
+    write_note(workspace, "comparing-styles", "# Comparing styles\n\nStart with their relations.\n")
+    write_note(workspace, "short-answers", "# Short answers\n\nAnswer in three sentences.\n")
+
+    result = run_load()
+
+    assert result.returncode == 0, result.stderr
+    assert stored.notes() == [
+        {
+            "id": "note:comparing-styles",
+            "title": "Comparing styles",
+            "text": "Start with their relations.",
+        },
+        {
+            "id": "note:short-answers",
+            "title": "Short answers",
+            "text": "Answer in three sentences.",
+        },
+    ]
+    assert "2 notes" in result.stdout
+
+
+def test_without_a_notes_folder_nothing_is_wrong(workspace, reviewed, run_load, stored):
+    result = run_load()
+
+    assert result.returncode == 0, result.stderr
+    assert stored.notes() == []
+
+
+def test_a_note_removed_from_the_folder_is_gone_after_a_reload(workspace, reviewed, run_load, stored):
+    write_note(workspace, "comparing-styles", "# Comparing styles\n\nStart with their relations.\n")
+    run_load()
+
+    (workspace["notes"] / "comparing-styles.md").unlink()
+    run_load()
+
+    assert stored.notes() == []
+
+
+@pytest.mark.parametrize(
+    "text, problem",
+    [
+        ("Start with their relations.\n", "first line must be a title"),
+        ("# Comparing styles\n", "has no text"),
+    ],
+)
+def test_a_note_without_a_title_or_text_is_refused_by_name(
+    workspace, reviewed, run_load, stored, text, problem
+):
+    write_note(workspace, "comparing-styles", "# Fine\n\nA good note.\n")
+    run_load()
+    write_note(workspace, "bad-one", text)
+
+    result = run_load()
+
+    assert result.returncode != 0
+    assert "bad-one.md" in result.stderr
+    assert problem in result.stderr
+    assert [note["id"] for note in stored.notes()] == ["note:comparing-styles"]  # all or nothing

@@ -24,7 +24,7 @@ from architecture_agent.gateway import (
     Request,
     gateway_from_environment,
 )
-from architecture_agent.knowledge_base import KnowledgeBackend, KnowledgeError, Turn
+from architecture_agent.knowledge_base import Item, KnowledgeBackend, KnowledgeError, Turn
 from architecture_agent.model import Section
 from architecture_agent.sqlite_backend import SqliteBackend
 from architecture_agent.stages.stage_01_single_turn import SCHEMA, schema_citing
@@ -71,6 +71,15 @@ def context_card(session: str | None, backend: KnowledgeBackend) -> list[Turn]:
     return backend.turns(session)[-config.CONTEXT_TURNS :]
 
 
+def notes_prompt(notes: list[Item]) -> str:
+    """The owner's how-to notes as text for the system prompt; nothing if there are none.
+    At this stage every note goes in; Stage 4 loads a note only when it is chosen."""
+    if not notes:
+        return ""
+    blocks = [f"{note['title']}: {note['text']}" for note in notes]
+    return "The owner's how-to notes on how you should work; follow them:\n\n" + "\n\n".join(blocks)
+
+
 def card_prompt(card: list[Turn]) -> str:
     """The card as text for the prompt; nothing if the card is empty."""
     if not card:
@@ -100,9 +109,12 @@ def ask(
     schema = schema_citing(sections) if sections else SCHEMA
     parts = [card_prompt(card), chapter_prompt(question, sections)]
     prompt = "\n\n".join(part for part in parts if part)
-    output = gateway.ask_json(Request("ask", SYSTEM, prompt, schema))
+    notes = backend.notes()
+    system = "\n\n".join(part for part in (SYSTEM, notes_prompt(notes)) if part)
+    output = gateway.ask_json(Request("ask", system, prompt, schema))
     cited, dropped = keep_shown(output["cited_sections"], {s["id"] for s in sections})
-    trace = [recall_span, *(model_span(call) for call in gateway.calls[calls_before:]), *dropped]
+    notes_span = [Span("notes", ", ".join(str(n["id"]) for n in notes))] if notes else []
+    trace = [recall_span, *notes_span, *(model_span(call) for call in gateway.calls[calls_before:]), *dropped]
     if session is not None:
         backend.save_turn(
             session,

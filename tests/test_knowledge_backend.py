@@ -65,6 +65,7 @@ KNOWLEDGE = {
     "figures": [{"id": "fig:9.1", "caption": "A stone", "section_id": "section:9.1"}],
     "checklists": [{"id": "checklist:ch09", "entries": ["Water the moss."]}],
     "questions": [{"id": "question:ch09:1", "number": 1, "text": "Why moss?"}],
+    "notes": [{"id": "note:water", "title": "Water first", "text": "Start with the water."}],
 }
 
 
@@ -239,3 +240,35 @@ def test_a_refused_load_leaves_the_sessions(backend):
         backend.load(twice)
 
     assert len(backend.turns("garden")) == 1
+
+
+# --- How-to notes (procedural memory) ---------------------------------------
+
+NOTES = {
+    "notes": [
+        {"id": "note:water", "title": "Water first", "text": "Start with the water."},
+        {"id": "note:shade", "title": "Mind the shade", "text": "Say where the shade falls."},
+    ]
+}
+
+
+def test_every_note_is_read_back_whole_in_the_order_of_its_id(backend):
+    water, shade = NOTES["notes"]
+    backend.load({"notes": [water, shade]})
+
+    assert backend.notes() == [shade, water]  # "note:shade" comes before "note:water"
+
+
+def test_a_knowledge_base_without_notes_has_none(backend):
+    backend.load({"sections": KNOWLEDGE["sections"]})
+
+    assert backend.notes() == []
+
+
+def test_a_note_left_out_of_a_later_load_is_gone(backend):
+    backend.load(NOTES)
+
+    backend.load({"notes": NOTES["notes"][:1]})
+
+    assert backend.notes() == NOTES["notes"][:1]
+    assert backend.get("note:shade") is None

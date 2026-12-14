@@ -41,6 +41,10 @@ _Avoid_: view card
 Everything the agent knows from its sources: sources, sections, passages, concepts and style cards.
 _Avoid_: corpus, evidence library, KB
 
+**Note**:
+A short how-to the owner writes in their own words about how the agent should work, such as "when comparing two styles, start with their relations". One Markdown file in `notes/`, committed; no book text. At Stage 2 every note goes in the prompt.
+_Avoid_: instruction, rule, skill
+
 **Review**:
 The owner's check of what was extracted from one chapter against the chapter itself. Only items the owner approved, with their corrections, enter the knowledge base.
 _Avoid_: validation, approval

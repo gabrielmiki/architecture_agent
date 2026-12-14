@@ -282,3 +282,45 @@ def test_a_blank_session_name_is_refused(workspace, loaded, run_ask, run_session
     assert result.returncode != 0
     assert "--session needs a name" in result.stderr
     assert run_sessions().stdout == "no sessions yet\n"
+
+
+# --- How-to notes -----------------------------------------------------------
+
+
+@pytest.fixture
+def with_notes(workspace, loaded, command_runner_for):
+    """Two notes written and loaded after the chapters."""
+    workspace["notes"].mkdir()
+    (workspace["notes"] / "comparing-styles.md").write_text(
+        "# Comparing styles\n\nStart with their relations.\n"
+    )
+    (workspace["notes"] / "short-answers.md").write_text(
+        "# Short answers\n\nAnswer in three sentences.\n"
+    )
+    assert command_runner_for("load")().returncode == 0
+
+
+def test_every_note_is_in_the_prompt_and_the_trace_names_them(asked, with_notes):
+    answer, request = asked(GOATS)
+
+    assert "Start with their relations." in request.system
+    assert "Answer in three sentences." in request.system
+    assert "Comparing styles" in request.system
+    [notes_span] = [span for span in answer.trace if span.kind == "notes"]
+    assert notes_span.detail == "note:comparing-styles, note:short-answers"
+
+
+def test_the_notes_come_to_the_command_too(workspace, with_notes, run_ask):
+    script_answer(workspace, "A hedge.", [])
+
+    result = run_ask(GOATS)
+
+    assert "  notes note:comparing-styles, note:short-answers" in result.stdout
+
+
+def test_with_no_notes_the_agent_still_answers(asked):
+    answer, request = asked(GOATS)
+
+    assert answer.text == "A hedge, said the model."
+    assert [span for span in answer.trace if span.kind == "notes"] == []
+    assert "how-to notes" not in request.system
