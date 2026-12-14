@@ -2,6 +2,7 @@
 
     uv run ask "What is a viewtype?"
     uv run ask --stage 1 "What is a viewtype?"
+    uv run ask --session layers "And how does it differ from a style?"
 
 What follows the stage is the stage's own: see its module for the options.
 """

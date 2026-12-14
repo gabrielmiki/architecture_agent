@@ -77,6 +77,14 @@ _Avoid_: request, exchange
 What every stage gives back for a turn: the text, the sections it cites, the items recalled for it and its trace.
 _Avoid_: response, reply
 
+**Session**:
+A named run of study that the owner continues across questions (`ask --session layers`). Its turns are saved, so a later turn can build on the earlier ones. Without a name, a turn is not remembered.
+_Avoid_: conversation, thread
+
+**Context card**:
+What the model sees of a session for one turn. At Stage 2 it is the session's last 3 turns, word for word; later stages add a summary and relevant memories behind the same function.
+_Avoid_: history, memory
+
 **Recalled**:
 The sections a search brought in front of the model for a turn: the whole section of each matching passage, each once. Not the evaluation's recall, which is the share of expected sections that were cited.
 _Avoid_: retrieved, fetched

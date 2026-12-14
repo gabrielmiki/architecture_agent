@@ -191,3 +191,18 @@ def test_stage_2_without_a_loaded_knowledge_base_says_to_load(evaluation):
 
     assert result.returncode != 0
     assert "run `load` first" in result.stderr
+
+
+def test_an_evaluation_run_leaves_the_study_sessions_unchanged_and_unused(
+    workspace, memory_evaluation, command_runner_for
+):
+    ask = command_runner_for("ask")
+    sessions = command_runner_for("sessions")
+    assert ask("--session", "garden", "Does the garden need a hedge?").returncode == 0
+    before = sessions().stdout
+
+    result = memory_evaluation("stage_02")
+
+    assert result.returncode == 0, result.stderr
+    assert sessions().stdout == before
+    assert "no sessions yet" not in before

@@ -16,6 +16,7 @@ dependencies = [
 ingest = "architecture_agent.ingest:main"
 review = "architecture_agent.review:main"
 ask = "architecture_agent.ask:main"
+sessions = "architecture_agent.sessions:main"
 evaluate = "architecture_agent.evaluate:main"
 load = "architecture_agent.load:main"
 

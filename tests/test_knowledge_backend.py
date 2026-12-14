@@ -183,3 +183,59 @@ def test_a_knowledge_base_without_passages_finds_nothing(backend):
     backend.load({"sections": KNOWLEDGE["sections"]})
 
     assert backend.search("Where does moss grow?", k=3) == []
+
+
+# --- Study sessions (episodic memory) ---------------------------------------
+
+
+def turn(question, answer="An answer.", cited=()):
+    return {"question": question, "answer": answer, "cited_sections": list(cited)}
+
+
+def test_a_saved_turn_is_read_back_whole(backend):
+    saved = turn("What is moss?", "A soft plant.", ["section:9.1"])
+
+    backend.save_turn("garden", saved)
+
+    assert backend.turns("garden") == [saved]
+
+
+def test_turns_come_back_oldest_first_and_only_from_their_session(backend):
+    backend.save_turn("garden", turn("first"))
+    backend.save_turn("rocks", turn("elsewhere"))
+    backend.save_turn("garden", turn("second"))
+
+    assert [t["question"] for t in backend.turns("garden")] == ["first", "second"]
+    assert [t["question"] for t in backend.turns("rocks")] == ["elsewhere"]
+
+
+def test_a_session_nobody_used_has_no_turns(backend):
+    assert backend.turns("never") == []
+    assert backend.sessions() == []
+
+
+def test_sessions_are_listed_in_the_order_they_began(backend):
+    backend.save_turn("garden", turn("a"))
+    backend.save_turn("rocks", turn("b"))
+    backend.save_turn("garden", turn("c"))
+
+    assert backend.sessions() == ["garden", "rocks"]
+
+
+def test_sessions_stay_when_the_knowledge_base_is_loaded_again(backend):
+    backend.save_turn("garden", turn("What is moss?"))
+
+    backend.load(KNOWLEDGE)
+    backend.load({"sections": []})
+
+    assert [t["question"] for t in backend.turns("garden")] == ["What is moss?"]
+
+
+def test_a_refused_load_leaves_the_sessions(backend):
+    backend.save_turn("garden", turn("What is moss?"))
+    twice = {"figures": [KNOWLEDGE["figures"][0], KNOWLEDGE["figures"][0]]}
+
+    with pytest.raises(KnowledgeError):
+        backend.load(twice)
+
+    assert len(backend.turns("garden")) == 1

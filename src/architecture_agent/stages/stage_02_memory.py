@@ -8,6 +8,7 @@ with each section recalled and its score.
 
     uv run load
     uv run ask "What is a viewtype?"
+    uv run ask --session layers "And how does it differ from a style?"
 """
 
 import argparse
@@ -23,7 +24,7 @@ from architecture_agent.gateway import (
     Request,
     gateway_from_environment,
 )
-from architecture_agent.knowledge_base import KnowledgeBackend, KnowledgeError
+from architecture_agent.knowledge_base import KnowledgeBackend, KnowledgeError, Turn
 from architecture_agent.model import Section
 from architecture_agent.sqlite_backend import SqliteBackend
 from architecture_agent.stages.stage_01_single_turn import SCHEMA, schema_citing
@@ -59,17 +60,54 @@ def recall(question: str, backend: KnowledgeBackend) -> list[tuple[Section, floa
     return recalled
 
 
-def ask(question: str, gateway: ModelGateway, backend: KnowledgeBackend) -> Answer:
+def context_card(session: str | None, backend: KnowledgeBackend) -> list[Turn]:
+    """What the model sees of a study session: its last few turns, word for
+    word. No session name, or a session nobody used, gives an empty card.
+
+    The one place a session becomes context: Stage 6 puts a summary and
+    relevant memories behind this same function."""
+    if session is None:
+        return []
+    return backend.turns(session)[-config.CONTEXT_TURNS :]
+
+
+def card_prompt(card: list[Turn]) -> str:
+    """The card as text for the prompt; nothing if the card is empty."""
+    if not card:
+        return ""
+    turns = [f"Owner: {turn['question']}\nYou: {turn['answer']}" for turn in card]
+    return "Earlier in this study session:\n\n" + "\n\n".join(turns)
+
+
+def ask(
+    question: str,
+    gateway: ModelGateway,
+    backend: KnowledgeBackend,
+    session: str | None = None,
+) -> Answer:
+    """Answer from the recalled sections. With a session name, the session's
+    last turns come along and the turn is saved; without one, nothing is
+    remembered."""
     calls_before = len(gateway.calls)
-    recalled = recall(question, backend)
+    card = context_card(session, backend)
+    # A follow-up such as "how does it differ?" finds nothing on its own.
+    search_text = f"{card[-1]['question']} {question}" if card else question
+    recalled = recall(search_text, backend)
     sections = [section for section, _ in recalled]
     recall_span = Span(
         "recall", ", ".join(f"{s['id']} ({score:.2f})" for s, score in recalled) or "nothing"
     )
     schema = schema_citing(sections) if sections else SCHEMA
-    output = gateway.ask_json(Request("ask", SYSTEM, chapter_prompt(question, sections), schema))
+    parts = [card_prompt(card), chapter_prompt(question, sections)]
+    prompt = "\n\n".join(part for part in parts if part)
+    output = gateway.ask_json(Request("ask", SYSTEM, prompt, schema))
     cited, dropped = keep_shown(output["cited_sections"], {s["id"] for s in sections})
     trace = [recall_span, *(model_span(call) for call in gateway.calls[calls_before:]), *dropped]
+    if session is not None:
+        backend.save_turn(
+            session,
+            {"question": question, "answer": output["answer"], "cited_sections": cited},
+        )
     return Answer(
         text=output["answer"],
         cited_sections=cited,
@@ -94,8 +132,15 @@ def answerer(gateway: ModelGateway, chapters: list[str]) -> Callable[[str], Answ
 
 def main(argv: list[str]) -> None:
     parser = argparse.ArgumentParser(description="Ask a question, answered from the book (Stage 2).")
+    parser.add_argument(
+        "--session",
+        help="name of a study session: its last turns come along, and this turn is saved in it."
+        " Without a name nothing is remembered.",
+    )
     parser.add_argument("question")
     args = parser.parse_args(argv)
+    if args.session is not None and not args.session.strip():
+        parser.error("--session needs a name; leave it out to remember nothing")
 
     try:
         backend = open_memory()
@@ -103,7 +148,7 @@ def main(argv: list[str]) -> None:
         raise SystemExit(f"ask: {error}")
     gateway = gateway_from_environment()
     try:
-        answer = ask(args.question, gateway, backend)
+        answer = ask(args.question, gateway, backend, args.session)
     except GatewayError as error:
         # Calls made before the error were still paid for: say so.
         print(gateway.summary())

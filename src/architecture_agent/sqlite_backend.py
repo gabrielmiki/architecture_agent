@@ -12,7 +12,13 @@ from pathlib import Path
 import sqlite_vec
 
 from architecture_agent.embedder import Embedder
-from architecture_agent.knowledge_base import Hit, Item, KnowledgeBase, require_unique_ids
+from architecture_agent.knowledge_base import (
+    Hit,
+    Item,
+    KnowledgeBase,
+    Turn,
+    require_unique_ids,
+)
 
 
 class SqliteBackend:
@@ -83,3 +89,36 @@ class SqliteBackend:
             }
             for passage_id, distance, body in rows
         ]
+
+    def save_turn(self, session: str, turn: Turn) -> None:
+        with closing(self.connect()) as db:
+            with db:
+                self.make_turns_table(db)
+                db.execute(
+                    "INSERT INTO turns (session, body) VALUES (?, ?)",
+                    (session, json.dumps(turn, ensure_ascii=False)),
+                )
+
+    def turns(self, session: str) -> list[Turn]:
+        with closing(self.connect()) as db:
+            self.make_turns_table(db)
+            rows = db.execute(
+                "SELECT body FROM turns WHERE session = ? ORDER BY id", (session,)
+            ).fetchall()
+        return [json.loads(body) for (body,) in rows]
+
+    def sessions(self) -> list[str]:
+        with closing(self.connect()) as db:
+            self.make_turns_table(db)
+            rows = db.execute(
+                "SELECT session FROM turns GROUP BY session ORDER BY MIN(id)"
+            ).fetchall()
+        return [session for (session,) in rows]
+
+    def make_turns_table(self, db: sqlite3.Connection) -> None:
+        # Not touched by `load`, so the sessions outlast a reload.
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS turns"
+            " (id INTEGER PRIMARY KEY AUTOINCREMENT, session TEXT NOT NULL, body TEXT NOT NULL)"
+        )

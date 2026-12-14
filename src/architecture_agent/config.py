@@ -77,6 +77,9 @@ PRICES_PER_MILLION = {
 # only after looking at the evaluation scores.
 RECALL_PASSAGES = 5
 
+# How many of a session's latest turns the model sees, word for word (Stage 2).
+CONTEXT_TURNS = 3
+
 
 def script_path() -> Path | None:
     """The scripted responder's replies, when the tests stand in for the model."""

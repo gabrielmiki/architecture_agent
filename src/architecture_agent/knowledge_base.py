@@ -27,6 +27,14 @@ class Hit(TypedDict):
     section_id: str  # the section the passage was cut from
 
 
+class Turn(TypedDict):
+    """One question of a study session and the answer it got."""
+
+    question: str
+    answer: str
+    cited_sections: list[str]  # section ids
+
+
 class KnowledgeError(Exception):
     """A knowledge base a backend cannot store, such as two items with one id."""
 
@@ -54,4 +62,19 @@ class KnowledgeBackend(Protocol):
 
     def search(self, question: str, k: int) -> list[Hit]:
         """The k passages closest in meaning to the question, closest first."""
+        ...
+
+    # Study sessions (episodic memory) are kept beside the knowledge base, not
+    # in it: `load` replaces the knowledge base and leaves the sessions as they are.
+
+    def save_turn(self, session: str, turn: Turn) -> None:
+        """Add a turn at the end of the named session, which begins if it is new."""
+        ...
+
+    def turns(self, session: str) -> list[Turn]:
+        """Every turn of the session, oldest first; none if nobody used the name."""
+        ...
+
+    def sessions(self) -> list[str]:
+        """The names of the sessions, in the order they began."""
         ...
