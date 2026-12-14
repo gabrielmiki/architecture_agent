@@ -15,6 +15,7 @@ ingest = "architecture_agent.ingest:main"
 review = "architecture_agent.review:main"
 ask = "architecture_agent.stages.stage_01_single_turn:main"
 evaluate = "architecture_agent.evaluate:main"
+load = "architecture_agent.load:main"
 
 [build-system]
 requires = ["uv_build>=0.9.17,<0.10.0"]
