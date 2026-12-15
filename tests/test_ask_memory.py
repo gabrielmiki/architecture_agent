@@ -9,20 +9,17 @@ words with a passage finds it.
 
 import pytest
 
-from conftest import approve_everything, script_answer
+from conftest import approve_everything, command_runner, script_answer
+
+@pytest.fixture
+def run_ask(workspace):
+    """`ask --stage 2`: the newest stage is Stage 3 (see test_ask_semantic.py)."""
+    run = command_runner(workspace, "ask")
+    return lambda *args: run("--stage", "2", *args)
+
 
 # Shares its words with section 2.1.3, "What the Hedge Style Is For".
 GOATS = "What keeps the goats out of the garden?"
-
-
-@pytest.fixture
-def loaded(workspace, run_ingest, run_review, command_runner_for):
-    """Both chapters ingested, approved and loaded into the knowledge base."""
-    for chapter in ("ch02", "ch01"):
-        assert run_ingest(chapter).returncode == 0
-        approve_everything(workspace, run_review, chapter)
-    result = command_runner_for("load")()
-    assert result.returncode == 0, result.stderr
 
 
 def test_the_answer_shows_the_sections_recalled_and_their_scores(workspace, loaded, run_ask):
@@ -79,14 +76,6 @@ def test_without_a_loaded_knowledge_base_it_says_to_load(workspace, run_ask):
 
 
 # --- What the model is given ------------------------------------------------
-
-
-@pytest.fixture
-def backend(workspace, loaded):
-    from architecture_agent.embedder import WordBagEmbedder
-    from architecture_agent.sqlite_backend import SqliteBackend
-
-    return SqliteBackend(workspace["data"] / "knowledge.sqlite", WordBagEmbedder())
 
 
 @pytest.fixture

@@ -272,3 +272,20 @@ def test_a_note_left_out_of_a_later_load_is_gone(backend):
 
     assert backend.notes() == NOTES["notes"][:1]
     assert backend.get("note:shade") is None
+
+
+# --- Concepts (the semantic layer reads them all) ----------------------------
+
+
+def test_every_concept_is_read_back_whole_in_the_order_of_its_id(backend):
+    moss = KNOWLEDGE["concepts"][0]
+    lichen = {**moss, "id": "concept:lichen", "name": "lichen"}
+    backend.load({"concepts": [moss, lichen]})
+
+    assert backend.concepts() == [lichen, moss]  # "concept:lichen" comes before "concept:moss"
+
+
+def test_a_knowledge_base_without_concepts_has_none(backend):
+    backend.load({"notes": NOTES["notes"]})
+
+    assert backend.concepts() == []

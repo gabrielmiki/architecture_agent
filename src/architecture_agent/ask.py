@@ -2,6 +2,7 @@
 
     uv run ask "What is a viewtype?"
     uv run ask --stage 1 "What is a viewtype?"
+    uv run ask --stage 2 "What is a viewtype?"
     uv run ask --session layers "And how does it differ from a style?"
 
 What follows the stage is the stage's own: see its module for the options.
@@ -10,12 +11,17 @@ What follows the stage is the stage's own: see its module for the options.
 import argparse
 from collections.abc import Callable
 
-from architecture_agent.stages import stage_01_single_turn, stage_02_memory
+from architecture_agent.stages import (
+    stage_01_single_turn,
+    stage_02_memory,
+    stage_03_semantic_layer,
+)
 
 # The stages, by number; the last is the newest.
 STAGES: dict[int, Callable[[list[str]], None]] = {
     1: stage_01_single_turn.main,
     2: stage_02_memory.main,
+    3: stage_03_semantic_layer.main,
 }
 
 

@@ -76,6 +76,11 @@ class SqliteBackend:
             rows = db.execute("SELECT body FROM items WHERE kind = 'notes' ORDER BY id").fetchall()
         return [json.loads(body) for (body,) in rows]
 
+    def concepts(self) -> list[Item]:
+        with closing(self.connect()) as db:
+            rows = db.execute("SELECT body FROM items WHERE kind = 'concepts' ORDER BY id").fetchall()
+        return [json.loads(body) for (body,) in rows]
+
     def search(self, question: str, k: int) -> list[Hit]:
         [vector] = self.embedder.embed([question])
         with closing(self.connect()) as db:

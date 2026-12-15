@@ -435,3 +435,21 @@ def approve_everything(workspace, run_review, chapter: str = "ch02") -> None:
     ]
     result = run_review(chapter, "approve", *ids)
     assert result.returncode == 0, result.stderr
+
+
+@pytest.fixture
+def loaded(workspace, run_ingest, run_review, command_runner_for):
+    """Both chapters ingested, approved and loaded into the knowledge base."""
+    for chapter in ("ch02", "ch01"):
+        assert run_ingest(chapter).returncode == 0
+        approve_everything(workspace, run_review, chapter)
+    result = command_runner_for("load")()
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.fixture
+def backend(workspace, loaded):
+    from architecture_agent.embedder import WordBagEmbedder
+    from architecture_agent.sqlite_backend import SqliteBackend
+
+    return SqliteBackend(workspace["data"] / "knowledge.sqlite", WordBagEmbedder())

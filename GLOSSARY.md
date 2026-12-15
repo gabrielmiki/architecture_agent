@@ -93,6 +93,10 @@ _Avoid_: history, memory
 The sections a search brought in front of the model for a turn: the whole section of each matching passage, each once. Not the evaluation's recall, which is the share of expected sections that were cited.
 _Avoid_: retrieved, fetched
 
+**Resolve**:
+To find the concepts a question names, by canonical name or synonym, before searching. The sections that define them are recalled first (up to a set number), then the search adds its own. From Stage 3.
+_Avoid_: lookup, tag
+
 **Trace**:
 The list of steps the harness took for one turn, in order, so the owner can see how an answer was made.
 _Avoid_: log

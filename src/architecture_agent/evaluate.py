@@ -31,7 +31,11 @@ from architecture_agent.gateway import (
     ModelGateway,
     gateway_from_environment,
 )
-from architecture_agent.stages import stage_01_single_turn, stage_02_memory
+from architecture_agent.stages import (
+    stage_01_single_turn,
+    stage_02_memory,
+    stage_03_semantic_layer,
+)
 from architecture_agent.whole_chapter import ChapterNotReady
 
 # The stages the runner can score: each builds, from the gateway and the
@@ -39,6 +43,7 @@ from architecture_agent.whole_chapter import ChapterNotReady
 STAGES: dict[str, Callable[[ModelGateway, list[str]], Callable[[str], Answer]]] = {
     "stage_01": stage_01_single_turn.answerer,
     "stage_02": stage_02_memory.answerer,
+    "stage_03": stage_03_semantic_layer.answerer,
 }
 
 

@@ -1,0 +1,171 @@
+"""Stage 3, semantic layer: before the search, the question is resolved to
+the concepts it names, by canonical name or synonym. The sections that define
+those concepts come first, the search adds its own.
+
+What changes from Stage 2: a `resolve` span in the trace, and a question
+worded with the book's own terms (or a synonym of them) reaches the sections
+that define them even when no passage is close to it in meaning.
+
+    uv run load
+    uv run ask --stage 3 "What is a hedgerow?"
+
+Like every stage, this one is a script to read whole and diff against the
+one before, so `ask` repeats Stage 2's steps instead of sharing them.
+"""
+
+import argparse
+import re
+from collections.abc import Callable
+from typing import cast
+
+from architecture_agent import config
+from architecture_agent.answer import Answer, Span, keep_shown, model_span, print_answer
+from architecture_agent.gateway import (
+    GatewayError,
+    ModelGateway,
+    Request,
+    gateway_from_environment,
+)
+from architecture_agent.knowledge_base import Item, KnowledgeBackend, KnowledgeError
+from architecture_agent.model import Section
+from architecture_agent.stages.stage_01_single_turn import SCHEMA, schema_citing
+from architecture_agent.stages.stage_02_memory import (
+    SYSTEM,
+    MemoryNotLoaded,
+    card_prompt,
+    context_card,
+    notes_prompt,
+    open_memory,
+    recall,
+)
+from architecture_agent.whole_chapter import chapter_prompt
+
+
+def words(text: str) -> list[str]:
+    """The words of a text, lower case, each without a plural "s", so that
+    "Garden Beds" and "garden bed" are the same words."""
+    return [word.removesuffix("s") for word in re.findall(r"\w+", text.lower())]
+
+
+def names_in(question: str, names: list[str]) -> bool:
+    """Whether the question says one of these names, whole words in a row."""
+    asked = words(question)
+    for name in names:
+        wanted = words(name)
+        if any(asked[i : i + len(wanted)] == wanted for i in range(len(asked))):
+            return True
+    return False
+
+
+def resolve(question: str, concepts: list[Item]) -> list[tuple[str, list[str]]]:
+    """The concepts the question names, each with the ids of the sections
+    that define it, in the order the concepts come."""
+    resolved = []
+    for concept in concepts:
+        definitions = cast(list[dict], concept["definitions"])
+        names = [str(concept["name"])] + [s for d in definitions for s in d["synonyms"]]
+        if names_in(question, names):
+            sections = [s for d in definitions for s in d["sections"]]
+            resolved.append((str(concept["id"]), list(dict.fromkeys(sections))))
+    return resolved
+
+
+def defining_sections(
+    resolved: list[tuple[str, list[str]]], backend: KnowledgeBackend
+) -> tuple[list[Section], list[str]]:
+    """The sections of the resolved concepts, each once and at most
+    RESOLVED_SECTIONS of them, and for each concept the sections it added."""
+    kept: dict[str, Section] = {}
+    lines = []
+    for concept_id, section_ids in resolved:
+        added = []
+        for section_id in section_ids:
+            if section_id in kept or len(kept) >= config.RESOLVED_SECTIONS:
+                continue
+            section = backend.get(section_id)
+            if section is None:
+                raise KnowledgeError(f"{concept_id} names {section_id}, which is not in the knowledge base")
+            kept[section_id] = cast(Section, section)
+            added.append(section_id)
+        lines.append(f"{concept_id} ({', '.join(added) or 'nothing added'})")
+    return list(kept.values()), lines
+
+
+def ask(
+    question: str,
+    gateway: ModelGateway,
+    backend: KnowledgeBackend,
+    session: str | None = None,
+) -> Answer:
+    """Answer from the sections that define the concepts the question names,
+    then the sections the search recalls. Sessions and notes work as in Stage 2."""
+    calls_before = len(gateway.calls)
+    card = context_card(session, backend)
+    search_text = f"{card[-1]['question']} {question}" if card else question
+    defining, added_lines = defining_sections(resolve(search_text, backend.concepts()), backend)
+    resolve_span = [Span("resolve", "; ".join(added_lines))] if added_lines else []
+    recalled = recall(search_text, backend)
+    searched = [(s, score) for s, score in recalled if s["id"] not in {d["id"] for d in defining}]
+    sections = [*defining, *(section for section, _ in searched)]
+    recall_span = Span(
+        "recall", ", ".join(f"{s['id']} ({score:.2f})" for s, score in recalled) or "nothing"
+    )
+    schema = schema_citing(sections) if sections else SCHEMA
+    parts = [card_prompt(card), chapter_prompt(question, sections)]
+    prompt = "\n\n".join(part for part in parts if part)
+    notes = backend.notes()
+    system = "\n\n".join(part for part in (SYSTEM, notes_prompt(notes)) if part)
+    output = gateway.ask_json(Request("ask", system, prompt, schema))
+    cited, dropped = keep_shown(output["cited_sections"], {s["id"] for s in sections})
+    notes_span = [Span("notes", ", ".join(str(n["id"]) for n in notes))] if notes else []
+    trace = [
+        *resolve_span,
+        recall_span,
+        *notes_span,
+        *(model_span(call) for call in gateway.calls[calls_before:]),
+        *dropped,
+    ]
+    if session is not None:
+        backend.save_turn(
+            session,
+            {"question": question, "answer": output["answer"], "cited_sections": cited},
+        )
+    return Answer(
+        text=output["answer"],
+        cited_sections=cited,
+        recalled=[s["id"] for s in sections],
+        trace=trace,
+    )
+
+
+def answerer(gateway: ModelGateway, chapters: list[str]) -> Callable[[str], Answer]:
+    """Stage 3 as the evaluation runs it: no session, and what it can recall
+    is whatever `load` put in the knowledge base."""
+    backend = open_memory()
+    return lambda question: ask(question, gateway, backend)
+
+
+def main(argv: list[str]) -> None:
+    parser = argparse.ArgumentParser(description="Ask a question, answered from the book (Stage 3).")
+    parser.add_argument(
+        "--session",
+        help="name of a study session: its last turns come along, and this turn is saved in it."
+        " Without a name nothing is remembered.",
+    )
+    parser.add_argument("question")
+    args = parser.parse_args(argv)
+    if args.session is not None and not args.session.strip():
+        parser.error("--session needs a name; leave it out to remember nothing")
+
+    try:
+        backend = open_memory()
+    except MemoryNotLoaded as error:
+        raise SystemExit(f"ask: {error}")
+    gateway = gateway_from_environment()
+    try:
+        answer = ask(args.question, gateway, backend, args.session)
+    except GatewayError as error:
+        print(gateway.summary())
+        raise SystemExit(f"ask: {error}")
+    print_answer(answer)
+    print(gateway.summary())

@@ -82,6 +82,11 @@ PRICES_PER_MILLION = {
 # only after looking at the evaluation scores.
 RECALL_PASSAGES = 5
 
+# The most sections the semantic layer brings in by naming concepts (Stage 3);
+# the search still adds its own. A common concept such as "view" would
+# otherwise pull in half the book.
+RESOLVED_SECTIONS = 5
+
 # How many of a session's latest turns the model sees, word for word (Stage 2).
 CONTEXT_TURNS = 3
 
