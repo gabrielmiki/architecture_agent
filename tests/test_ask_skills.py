@@ -242,3 +242,23 @@ def test_a_follow_up_is_chosen_for_with_the_last_question_before_it(workspace, b
 
     [choosing] = [r for r in seen if r.task == "skill"]
     assert "Explain the hedge style And its purpose?" in choosing.prompt
+
+
+def test_a_question_naming_two_things_loads_the_compare_skill_and_both_sides_are_citable(asked):
+    answer, seen = asked(
+        "Compare the hedge style with garden views", chosen="compare-styles", cited=["section:2.1.3", "section:2.5.2"]
+    )
+
+    answering = seen["ask"]
+    assert "PUT THEM SIDE BY SIDE." in answering.system
+    assert "WALK THE CARD FIELDS" not in answering.system + answering.prompt
+    assert skill_span(answer).startswith("compare-styles (")
+    # Each side keeps its own label and its own fields.
+    assert "Style card: Hedge Style (style:2.1)" in answering.prompt
+    assert "Viewtype card: Garden Views (viewtype:module)" in answering.prompt
+    assert "purpose: Keeping goats out. [section:2.1.3]" in answering.prompt
+    assert "relation_to_other_views: Shares a sheet with hedge views. [section:2.5.5]" in answering.prompt
+    # Both sides' sections are shown, so both can be cited.
+    allowed = answering.schema["properties"]["cited_sections"]["items"]["enum"]
+    assert {"section:2.1.3", "section:2.5.2", "section:2.5.5"} <= set(allowed)
+    assert answer.cited_sections == ["section:2.1.3", "section:2.5.2"]

@@ -59,3 +59,11 @@ def test_the_committed_explain_a_style_skill_names_every_field_of_a_style_card()
         "elements", "relations", "properties", "purpose", "notations", "relation_to_other_styles"
     ):
         assert field in str(skill["text"])
+
+
+def test_the_committed_compare_skill_says_what_to_put_side_by_side():
+    [skill] = [s for s in read_skills() if s["name"] == "compare-styles-or-views"]
+
+    text = str(skill["text"])
+    for part in ("share", "differ", "relation_to_other_styles", "relation_to_other_views"):
+        assert part in text
