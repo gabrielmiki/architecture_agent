@@ -38,7 +38,7 @@ A structured summary of one viewtype (module, component-and-connector or allocat
 _Avoid_: view card
 
 **Knowledge base**:
-Everything the agent knows from its sources: sources, sections, passages, concepts and style cards.
+Everything the agent knows from its sources: sources, sections, passages, concepts, style cards and viewtype cards.
 _Avoid_: corpus, evidence library, KB
 
 **Note**:
@@ -94,7 +94,7 @@ The sections a search brought in front of the model for a turn: the whole sectio
 _Avoid_: retrieved, fetched
 
 **Resolve**:
-To find the concepts a question names, by canonical name or synonym, before searching. The sections that define them are recalled first (up to a set number), then the search adds its own. From Stage 3.
+To find the concepts and cards a question names, before searching. A concept is named by its canonical name or a synonym; a style or viewtype card by its name, or its name without the last word ("layered" names the Layered Style). The sections that define the concepts are recalled first (up to a set number), then each card with all of its sections, then the search adds its own. From Stage 3.
 _Avoid_: lookup, tag
 
 **Trace**:

@@ -289,3 +289,19 @@ def test_a_knowledge_base_without_concepts_has_none(backend):
     backend.load({"notes": NOTES["notes"]})
 
     assert backend.concepts() == []
+
+
+# --- Cards (the semantic layer reads them all) -------------------------------
+
+
+def test_every_style_and_viewtype_card_is_read_back_whole_in_the_order_of_its_id(backend):
+    backend.load({"style_cards": KNOWLEDGE["style_cards"], "viewtype_cards": KNOWLEDGE["viewtype_cards"]})
+
+    # "style:9.1" comes before "viewtype:rock"
+    assert backend.cards() == [*KNOWLEDGE["style_cards"], *KNOWLEDGE["viewtype_cards"]]
+
+
+def test_a_knowledge_base_without_cards_has_none(backend):
+    backend.load({"notes": NOTES["notes"]})
+
+    assert backend.cards() == []

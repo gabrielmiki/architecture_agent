@@ -72,6 +72,10 @@ class KnowledgeBackend(Protocol):
         """Every concept, in the order of their ids; none if none was loaded."""
         ...
 
+    def cards(self) -> list[Item]:
+        """Every style card and viewtype card, in the order of their ids; none if none was loaded."""
+        ...
+
     # Study sessions (episodic memory) are kept beside the knowledge base, not
     # in it: `load` replaces the knowledge base and leaves the sessions as they are.
 

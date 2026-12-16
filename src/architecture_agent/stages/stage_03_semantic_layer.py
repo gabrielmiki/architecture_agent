@@ -1,10 +1,12 @@
 """Stage 3, semantic layer: before the search, the question is resolved to
-the concepts it names, by canonical name or synonym. The sections that define
-those concepts come first, the search adds its own.
+the concepts it names, by canonical name or synonym, and to the style and
+viewtype cards it names. The sections that define the concepts come first, then
+the cards with their sections, and the search adds its own.
 
 What changes from Stage 2: a `resolve` span in the trace, and a question
 worded with the book's own terms (or a synonym of them) reaches the sections
-that define them even when no passage is close to it in meaning.
+that define them even when no passage is close to it in meaning. A card goes
+into the prompt as its fields, each with the section it came from.
 
     uv run load
     uv run ask --stage 3 "What is a hedgerow?"
@@ -70,25 +72,57 @@ def resolve(question: str, concepts: list[Item]) -> list[tuple[str, list[str]]]:
     return resolved
 
 
-def defining_sections(
-    resolved: list[tuple[str, list[str]]], backend: KnowledgeBackend
-) -> tuple[list[Section], list[str]]:
-    """The sections of the resolved concepts, each once and at most
-    RESOLVED_SECTIONS of them, and for each concept the sections it added."""
-    kept: dict[str, Section] = {}
+def named_cards(question: str, cards: list[Item]) -> list[Item]:
+    """The cards the question names. A card is named by its name, or by its
+    name without the last word: "layered" names the Layered Style."""
+    named = []
+    for card in cards:
+        name = str(card["name"])
+        names = [name, name.rsplit(None, 1)[0]] if " " in name.strip() else [name]
+        if names_in(question, names):
+            named.append(card)
+    return named
+
+
+def card_sections(card: Item) -> list[str]:
+    """The ids of a card's sections: its own, then those its fields came from."""
+    fields = cast(dict[str, dict], card.get("fields", {}))
+    return list(dict.fromkeys([str(card["section_id"]), *(f["section_id"] for f in fields.values())]))
+
+
+def add_defining_sections(
+    resolved: list[tuple[str, list[str]]],
+    backend: KnowledgeBackend,
+    kept: dict[str, Section],
+    limit: int | None,
+) -> list[str]:
+    """Add the sections of the resolved items to `kept`, each once, until it
+    holds `limit` of them (no limit if None). Returns, for each item, a line
+    saying which sections it added."""
     lines = []
-    for concept_id, section_ids in resolved:
+    for item_id, section_ids in resolved:
         added = []
         for section_id in section_ids:
-            if section_id in kept or len(kept) >= config.RESOLVED_SECTIONS:
+            if section_id in kept or (limit is not None and len(kept) >= limit):
                 continue
             section = backend.get(section_id)
             if section is None:
-                raise KnowledgeError(f"{concept_id} names {section_id}, which is not in the knowledge base")
+                raise KnowledgeError(f"{item_id} names {section_id}, which is not in the knowledge base")
             kept[section_id] = cast(Section, section)
             added.append(section_id)
-        lines.append(f"{concept_id} ({', '.join(added) or 'nothing added'})")
-    return list(kept.values()), lines
+        lines.append(f"{item_id} ({', '.join(added) or 'nothing added'})")
+    return lines
+
+
+def book_cards_prompt(cards: list[Item]) -> str:
+    """The cards as text for the prompt: each field with the section it came
+    from; nothing if there are no cards."""
+    blocks = []
+    for card in cards:
+        fields = cast(dict[str, dict], card.get("fields", {}))
+        lines = [f"{name}: {field['text']} [{field['section_id']}]" for name, field in fields.items()]
+        blocks.append("\n".join([f"{card['name']} ({card['id']})", *lines]))
+    return "Cards of the book:\n\n" + "\n\n".join(blocks) if blocks else ""
 
 
 def ask(
@@ -97,21 +131,29 @@ def ask(
     backend: KnowledgeBackend,
     session: str | None = None,
 ) -> Answer:
-    """Answer from the sections that define the concepts the question names,
-    then the sections the search recalls. Sessions and notes work as in Stage 2."""
+    """Answer from the sections that define the concepts and cards the question
+    names, then the sections the search recalls. Sessions and notes work as in Stage 2."""
     calls_before = len(gateway.calls)
     card = context_card(session, backend)
     search_text = f"{card[-1]['question']} {question}" if card else question
-    defining, added_lines = defining_sections(resolve(search_text, backend.concepts()), backend)
+    defining: dict[str, Section] = {}
+    added_lines = add_defining_sections(
+        resolve(search_text, backend.concepts()), backend, defining, config.RESOLVED_SECTIONS
+    )
+    # A card's fields cite its sections, so they all come with it, past the cap.
+    book_cards = named_cards(search_text, backend.cards())
+    added_lines += add_defining_sections(
+        [(str(c["id"]), card_sections(c)) for c in book_cards], backend, defining, None
+    )
     resolve_span = [Span("resolve", "; ".join(added_lines))] if added_lines else []
     recalled = recall(search_text, backend)
-    searched = [(s, score) for s, score in recalled if s["id"] not in {d["id"] for d in defining}]
-    sections = [*defining, *(section for section, _ in searched)]
+    searched = [(s, score) for s, score in recalled if s["id"] not in defining]
+    sections = [*defining.values(), *(section for section, _ in searched)]
     recall_span = Span(
         "recall", ", ".join(f"{s['id']} ({score:.2f})" for s, score in recalled) or "nothing"
     )
     schema = schema_citing(sections) if sections else SCHEMA
-    parts = [card_prompt(card), chapter_prompt(question, sections)]
+    parts = [card_prompt(card), book_cards_prompt(book_cards), chapter_prompt(question, sections)]
     prompt = "\n\n".join(part for part in parts if part)
     notes = backend.notes()
     system = "\n\n".join(part for part in (SYSTEM, notes_prompt(notes)) if part)

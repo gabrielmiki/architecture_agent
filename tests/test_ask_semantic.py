@@ -1,5 +1,5 @@
-"""Stage 3, semantic layer: `ask` resolves the question to the concepts it
-names, before searching, and the sections that define them come first.
+"""Stage 3, semantic layer: `ask` resolves the question to the concepts and
+cards it names, before searching, and the sections that define them come first.
 
 The knowledge base is the made-up chapters of the fixtures. "hedge" is a
 concept of Chapter 2 whose synonym "hedgerow" Chapter 1 defines on its own;
@@ -44,6 +44,11 @@ def resolved(answer) -> str:
     return span.detail
 
 
+def concept_line(answer) -> str:
+    """What was resolved to the concept: the first line of the span."""
+    return resolved(answer).split("; ")[0]
+
+
 def test_a_concept_named_in_the_question_brings_the_sections_that_define_it_first(asked):
     answer, request = asked("Tell me about hedges")  # shares no word with any passage
 
@@ -62,7 +67,7 @@ def test_a_synonym_reaches_the_same_concept_and_sections_as_its_name(asked):
     by_name, _ = asked("Tell me about hedges")
     by_synonym, _ = asked("Tell me about hedgerows")
 
-    assert resolved(by_synonym) == resolved(by_name)
+    assert concept_line(by_synonym) == concept_line(by_name)
     assert by_synonym.recalled[:4] == by_name.recalled[:4]
 
 
@@ -82,7 +87,8 @@ def test_a_question_that_names_no_concept_is_answered_as_in_stage_2(workspace, b
     from architecture_agent.gateway import ModelGateway, ScriptedResponder
     from architecture_agent.stages import stage_02_memory
 
-    question = "What keeps the goats out of the garden?"
+    # No word of a card's name: "garden" would name the Garden Views card.
+    question = "What keeps the goats out?"
     stage_2 = stage_02_memory.ask(question, ModelGateway(ScriptedResponder(workspace["script"])), backend)
 
     answer, _ = asked(question)
@@ -98,7 +104,7 @@ def test_resolved_sections_are_capped(asked, monkeypatch):
 
     answer, _ = asked("Tell me about hedges")
 
-    assert resolved(answer) == "concept:hedge (section:1.1)"
+    assert concept_line(answer) == "concept:hedge (section:1.1)"
     assert answer.recalled[0] == "section:1.1"
 
 
@@ -107,9 +113,62 @@ def test_a_section_is_shown_once_and_only_a_shown_section_can_be_cited(asked):
     answer, request = asked("Tell me about hedges and what keeps the goats out")
 
     assert len(answer.recalled) == len(set(answer.recalled))
-    assert request.prompt.count("[section:2.1.3]") == 1
+    assert request.prompt.count("[section:2.1.3] 2.1.3") == 1
     allowed = request.schema["properties"]["cited_sections"]["items"]["enum"]
     assert allowed == answer.recalled
+
+
+# --- Cards ---------------------------------------------------------------------
+
+
+def test_a_style_named_in_the_question_puts_its_card_in_the_prompt(asked):
+    answer, request = asked("Tell me about the hedge style")
+
+    assert "Hedge Style (style:2.1)" in request.prompt
+    assert "purpose: Keeping goats out. [section:2.1.3]" in request.prompt
+    assert "relation_to_other_styles: A kind of fence. [section:2.1.5]" in request.prompt
+    assert request.prompt.index("Hedge Style (style:2.1)") < request.prompt.index("Question:")
+
+
+def test_a_card_is_found_by_its_name_or_by_its_name_without_the_last_word(asked):
+    by_name, request = asked("Tell me about Garden Views")
+    by_stem, _ = asked("Tell me about the garden")
+
+    assert "Garden Views (viewtype:module)" in request.prompt
+    assert resolved(by_stem).startswith("viewtype:module (section:2.5")
+    assert resolved(by_stem) == resolved(by_name)
+
+
+def test_the_sections_of_the_card_are_shown_and_citable_and_the_trace_lists_the_card(asked):
+    answer, request = asked("Tell me about the hedge style")
+
+    for number in ("2.1", "2.1.2", "2.1.3", "2.1.4", "2.1.5"):
+        assert f"section:{number}" in answer.recalled
+    # The concept already brought 2.1.3 and 2.1.5, so the card adds the other three.
+    assert resolved(answer).endswith("; style:2.1 (section:2.1, section:2.1.2, section:2.1.4)")
+    allowed = request.schema["properties"]["cited_sections"]["items"]["enum"]
+    assert allowed == answer.recalled
+    assert len(answer.recalled) == len(set(answer.recalled))
+
+
+def test_a_card_adds_its_sections_after_the_concepts_and_even_past_the_cap(asked, monkeypatch):
+    from architecture_agent import config
+
+    monkeypatch.setattr(config, "RESOLVED_SECTIONS", 1)
+
+    answer, _ = asked("Tell me about the hedge style")
+
+    # The concept is held to one section, the card keeps all of its own.
+    assert answer.recalled[:6] == [
+        "section:1.1", "section:2.1", "section:2.1.2", "section:2.1.3", "section:2.1.4", "section:2.1.5"
+    ]
+
+
+def test_a_question_that_names_no_card_has_no_card_in_the_prompt(asked):
+    _, request = asked("Tell me about hedgerows")  # a concept, no card
+
+    assert "(style:" not in request.prompt
+    assert "(viewtype:" not in request.prompt
 
 
 # --- Through the commands ----------------------------------------------------
@@ -157,3 +216,13 @@ def test_stage_3_is_scored_and_compared_with_stage_2(workspace, loaded, command_
     assert "against stage_02: recall" in result.stdout
     assert (workspace["data"] / "evaluation" / "stage_03.json").exists()
     assert json.loads((workspace["data"] / "evaluation" / "stage_03.json").read_text())["recall"] == 1.0
+
+
+def test_the_command_shows_the_card_in_the_trace(workspace, loaded, run_ask):
+    script_answer(workspace, "A hedge style.", ["section:2.1.2"])
+
+    result = run_ask("Tell me about the hedge style")
+
+    assert result.returncode == 0, result.stderr
+    assert "style:2.1 (section:2.1, section:2.1.2" in result.stdout
+    assert "cited sections: section:2.1.2" in result.stdout
