@@ -45,6 +45,10 @@ _Avoid_: corpus, evidence library, KB
 A short how-to the owner writes in their own words about how the agent should work, such as "when comparing two styles, start with their relations". One Markdown file in `notes/`, committed; no book text. At Stage 2 every note goes in the prompt.
 _Avoid_: instruction, rule, skill
 
+**Skill**:
+A short Markdown file in `skills/` that tells the model how to do one job, such as explaining a style from its card. Its first line is its description; the rest is its text. Every turn the model sees only each skill's name and description (the catalog) and chooses one or none; the full text of the chosen skill alone is loaded. From Stage 4.
+_Avoid_: tool, prompt, plugin
+
 **Review**:
 The owner's check of what was extracted from one chapter against the chapter itself. Only items the owner approved, with their corrections, enter the knowledge base.
 _Avoid_: validation, approval
@@ -102,7 +106,7 @@ The list of steps the harness took for one turn, in order, so the owner can see 
 _Avoid_: log
 
 **Span**:
-One step in a trace, such as a model call, or a citation dropped because it names a section the model was not shown; a recall span (from Stage 2) lists the sections recalled and their scores; later stages add tool and cache spans.
+One step in a trace, such as a model call, or a citation dropped because it names a section the model was not shown; a recall span (from Stage 2) lists the sections recalled and their scores; later stages add tool and cache spans. A skill span (from Stage 4) says which skill was chosen and the tokens that saved.
 
 ## Measurement
 

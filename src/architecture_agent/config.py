@@ -44,6 +44,11 @@ def notes_path() -> Path:
     return Path(os.environ.get("ARCH_AGENT_NOTES", REPO_ROOT / "notes"))
 
 
+def skills_path() -> Path:
+    """Folder of the agent's skills (committed)."""
+    return Path(os.environ.get("ARCH_AGENT_SKILLS", REPO_ROOT / "skills"))
+
+
 def knowledge_path() -> Path:
     """The knowledge base's SQLite file (gitignored with the rest of data/)."""
     return data_path() / "knowledge.sqlite"

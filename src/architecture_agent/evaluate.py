@@ -31,10 +31,12 @@ from architecture_agent.gateway import (
     ModelGateway,
     gateway_from_environment,
 )
+from architecture_agent.skills import SkillError
 from architecture_agent.stages import (
     stage_01_single_turn,
     stage_02_memory,
     stage_03_semantic_layer,
+    stage_04_skills,
 )
 from architecture_agent.whole_chapter import ChapterNotReady
 
@@ -44,6 +46,7 @@ STAGES: dict[str, Callable[[ModelGateway, list[str]], Callable[[str], Answer]]] 
     "stage_01": stage_01_single_turn.answerer,
     "stage_02": stage_02_memory.answerer,
     "stage_03": stage_03_semantic_layer.answerer,
+    "stage_04": stage_04_skills.answerer,
 }
 
 
@@ -151,7 +154,7 @@ def main() -> None:
         raise SystemExit(f"evaluate: {error}")
     try:
         scores = [score(q, answer_question(q.asks)) for q in questions]
-    except GatewayError as error:
+    except (GatewayError, SkillError) as error:
         # Nothing is saved from a run that did not finish, but its calls were paid for.
         print(gateway.summary())
         raise SystemExit(f"evaluate: {error}")

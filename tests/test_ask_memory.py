@@ -13,7 +13,7 @@ from conftest import approve_everything, command_runner, script_answer
 
 @pytest.fixture
 def run_ask(workspace):
-    """`ask --stage 2`: the newest stage is Stage 3 (see test_ask_semantic.py)."""
+    """`ask --stage 2`: the newest stage is Stage 4 (see test_ask_skills.py)."""
     run = command_runner(workspace, "ask")
     return lambda *args: run("--stage", "2", *args)
 

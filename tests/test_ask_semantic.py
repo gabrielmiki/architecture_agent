@@ -223,7 +223,7 @@ def test_the_defining_sections_of_everything_named_are_shown_and_citable(asked):
 # --- Through the commands ----------------------------------------------------
 
 
-def test_the_newest_stage_is_stage_3_and_the_command_shows_what_was_resolved(
+def test_the_command_shows_what_was_resolved(
     workspace, loaded, run_ask
 ):
     script_answer(workspace, "A hedge.", ["section:2.1.1"])

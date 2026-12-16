@@ -15,6 +15,7 @@ from architecture_agent.stages import (
     stage_01_single_turn,
     stage_02_memory,
     stage_03_semantic_layer,
+    stage_04_skills,
 )
 
 # The stages, by number; the last is the newest.
@@ -22,6 +23,7 @@ STAGES: dict[int, Callable[[list[str]], None]] = {
     1: stage_01_single_turn.main,
     2: stage_02_memory.main,
     3: stage_03_semantic_layer.main,
+    4: stage_04_skills.main,
 }
 
 

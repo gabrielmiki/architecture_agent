@@ -356,6 +356,7 @@ def workspace(tmp_path: Path) -> dict[str, Path]:
         "script": script,
         "review": tmp_path / "review",  # stands in for the repo's review/ folder
         "notes": tmp_path / "notes",  # stands in for the repo's notes/ folder
+        "skills": tmp_path / "skills",  # stands in for the repo's skills/ folder
     }
 
 
@@ -380,6 +381,7 @@ def command_runner(workspace, name: str, **extra_env: str):
             "ARCH_AGENT_SCRIPT": str(workspace["script"]),
             "ARCH_AGENT_REVIEW": str(workspace["review"]),
             "ARCH_AGENT_NOTES": str(workspace["notes"]),
+            "ARCH_AGENT_SKILLS": str(workspace["skills"]),
             "ARCH_AGENT_EMBEDDER": "words",  # the real model needs a download
             **extra_env,
         }
