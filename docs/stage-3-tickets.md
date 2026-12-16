@@ -55,7 +55,9 @@ Label: `ready-for-human`. Parent: #2. Blocked by: T2.
 
 ### What to build
 
-Asking "what is the difference between a viewtype and a style?" resolves both and puts both definitions side by side, each labelled so they cannot be confused. Both defining sections are shown and citable. When a question resolves to several concepts or cards, each keeps its own definition and sections.
+Asking "what is the difference between a module view and a style?" resolves both and puts both definitions side by side, each labelled so they cannot be confused. Both defining sections are shown and citable. When a question resolves to several concepts or cards, each keeps its own definition and sections.
+
+The ingested chapters (ch01, ch02, part1, prologue) never use the word "viewtype", so the question is worded with the book's own terms ("module view"). Add a "viewtype" concept only when a chapter defines it.
 
 Deferred: a general compare skill (Stage 4).
 
