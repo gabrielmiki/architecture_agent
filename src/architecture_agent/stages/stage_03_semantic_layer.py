@@ -59,17 +59,22 @@ def names_in(question: str, names: list[str]) -> bool:
     return False
 
 
-def resolve(question: str, concepts: list[Item]) -> list[tuple[str, list[str]]]:
-    """The concepts the question names, each with the ids of the sections
-    that define it, in the order the concepts come."""
-    resolved = []
+def named_concepts(question: str, concepts: list[Item]) -> list[Item]:
+    """The concepts the question names, by canonical name or synonym, in the
+    order the concepts come."""
+    named = []
     for concept in concepts:
         definitions = cast(list[dict], concept["definitions"])
         names = [str(concept["name"])] + [s for d in definitions for s in d["synonyms"]]
         if names_in(question, names):
-            sections = [s for d in definitions for s in d["sections"]]
-            resolved.append((str(concept["id"]), list(dict.fromkeys(sections))))
-    return resolved
+            named.append(concept)
+    return named
+
+
+def concept_sections(concept: Item) -> list[str]:
+    """The ids of the sections that define a concept, in every chapter that does."""
+    definitions = cast(list[dict], concept["definitions"])
+    return list(dict.fromkeys(s for d in definitions for s in d["sections"]))
 
 
 def named_cards(question: str, cards: list[Item]) -> list[Item]:
@@ -114,15 +119,33 @@ def add_defining_sections(
     return lines
 
 
+def concepts_prompt(concepts: list[Item], shown: set[str]) -> str:
+    """The concepts as text for the prompt, one labelled block each, with the
+    definition of every chapter that defines it; nothing if there are none.
+    A definition names its section only if that section is shown, so the model
+    is never pointed at one it cannot cite."""
+    blocks = []
+    for concept in concepts:
+        definitions = cast(list[dict], concept["definitions"])
+        lines = [
+            f"{d['chapter']}: {d['definition']['text']}"
+            + (f" [{d['definition']['section_id']}]" if d["definition"]["section_id"] in shown else "")
+            for d in definitions
+        ]
+        blocks.append("\n".join([f"Concept: {concept['name']} ({concept['id']})", *lines]))
+    return "\n\n".join(blocks)
+
+
 def book_cards_prompt(cards: list[Item]) -> str:
-    """The cards as text for the prompt: each field with the section it came
-    from; nothing if there are no cards."""
+    """The cards as text for the prompt: one block each, labelled with its kind,
+    its fields each with the section it came from; nothing if there are no cards."""
     blocks = []
     for card in cards:
+        kind = "Style card" if str(card["id"]).startswith("style:") else "Viewtype card"
         fields = cast(dict[str, dict], card.get("fields", {}))
         lines = [f"{name}: {field['text']} [{field['section_id']}]" for name, field in fields.items()]
-        blocks.append("\n".join([f"{card['name']} ({card['id']})", *lines]))
-    return "Cards of the book:\n\n" + "\n\n".join(blocks) if blocks else ""
+        blocks.append("\n".join([f"{kind}: {card['name']} ({card['id']})", *lines]))
+    return "\n\n".join(blocks)
 
 
 def ask(
@@ -137,8 +160,12 @@ def ask(
     card = context_card(session, backend)
     search_text = f"{card[-1]['question']} {question}" if card else question
     defining: dict[str, Section] = {}
+    book_concepts = named_concepts(search_text, backend.concepts())
     added_lines = add_defining_sections(
-        resolve(search_text, backend.concepts()), backend, defining, config.RESOLVED_SECTIONS
+        [(str(c["id"]), concept_sections(c)) for c in book_concepts],
+        backend,
+        defining,
+        config.RESOLVED_SECTIONS,
     )
     # A card's fields cite its sections, so they all come with it, past the cap.
     book_cards = named_cards(search_text, backend.cards())
@@ -153,7 +180,12 @@ def ask(
         "recall", ", ".join(f"{s['id']} ({score:.2f})" for s, score in recalled) or "nothing"
     )
     schema = schema_citing(sections) if sections else SCHEMA
-    parts = [card_prompt(card), book_cards_prompt(book_cards), chapter_prompt(question, sections)]
+    parts = [
+        card_prompt(card),
+        concepts_prompt(book_concepts, {s['id'] for s in sections}),
+        book_cards_prompt(book_cards),
+        chapter_prompt(question, sections),
+    ]
     prompt = "\n\n".join(part for part in parts if part)
     notes = backend.notes()
     system = "\n\n".join(part for part in (SYSTEM, notes_prompt(notes)) if part)

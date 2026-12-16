@@ -171,6 +171,55 @@ def test_a_question_that_names_no_card_has_no_card_in_the_prompt(asked):
     assert "(viewtype:" not in request.prompt
 
 
+# --- Telling things apart ------------------------------------------------------
+
+
+def block(prompt: str, title: str) -> str:
+    """The part of the prompt that starts with this title, up to the next blank line."""
+    [found] = [part for part in prompt.split("\n\n") if part.startswith(title)]
+    return found
+
+
+def test_a_concept_is_in_the_prompt_with_its_definitions_each_labelled_by_chapter(asked):
+    _, request = asked("Tell me about hedges")
+
+    hedge = block(request.prompt, "Concept: hedge (concept:hedge)")
+    assert "ch02: A row of bushes. [section:2.1.1]" in hedge
+    assert "ch01: A hedge by a field. [section:1.1]" in hedge
+
+
+def test_several_things_in_one_question_each_keep_their_own_label_and_definition(asked):
+    _, request = asked("What is the difference between a hedge, a garden bed and garden views?")
+
+    hedge = block(request.prompt, "Concept: hedge")
+    bed = block(request.prompt, "Concept: bed")
+    views = block(request.prompt, "Viewtype card: Garden Views (viewtype:module)")
+    assert "Soil kept for planting." in bed and "Soil kept for planting." not in hedge
+    assert "A row of bushes." in hedge and "A row of bushes." not in bed
+    assert "Beds. [section:2.5.2]" in views
+    assert "Style card: Hedge Style (style:2.1)" in request.prompt
+
+
+def test_a_definition_names_its_section_only_when_the_section_is_shown(asked, monkeypatch):
+    from architecture_agent import config
+
+    monkeypatch.setattr(config, "RESOLVED_SECTIONS", 1)  # only 1.1 of the hedge's four is shown
+
+    _, request = asked("Tell me about hedges")
+
+    hedge = block(request.prompt, "Concept: hedge")
+    assert "ch01: A hedge by a field. [section:1.1]" in hedge
+    assert "ch02: A row of bushes." in hedge and "[section:2.1.1]" not in hedge
+
+
+def test_the_defining_sections_of_everything_named_are_shown_and_citable(asked):
+    answer, request = asked("What is the difference between a hedge and a garden bed?")
+
+    assert {"section:2.1.1", "section:2.5.2"} <= set(answer.recalled)
+    allowed = request.schema["properties"]["cited_sections"]["items"]["enum"]
+    assert allowed == answer.recalled
+
+
 # --- Through the commands ----------------------------------------------------
 
 
