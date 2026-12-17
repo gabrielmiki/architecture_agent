@@ -46,8 +46,12 @@ A short how-to the owner writes in their own words about how the agent should wo
 _Avoid_: instruction, rule, skill
 
 **Skill**:
-A short Markdown file in `skills/` that tells the model how to do one job, such as explaining a style from its card. Its first line is its description; the rest is its text. Every turn the model sees only each skill's name and description (the catalog) and chooses one or none; the full text of the chosen skill alone is loaded. From Stage 4.
+A short Markdown file in `skills/` that tells the model how to do one job, such as explaining a style from its card. Its first line is its description; the rest is its text. Every turn the model sees only each skill's name and description (the catalog) and chooses one or none; the full text of the chosen skill alone is loaded. From Stage 4. The quiz skill is kept apart in `skills/quiz/`: it is not in the catalog and is loaded only by the `quiz` command.
 _Avoid_: tool, prompt, plugin
+
+**Quiz**:
+The `quiz` command: the owner is asked a chapter's discussion questions one at a time and each answer is marked against the question's key points, naming what it got and missed and, when weak, the sections to reread. The marking is done under the quiz skill.
+_Avoid_: test, exam
 
 **Review**:
 The owner's check of what was extracted from one chapter against the chapter itself. Only items the owner approved, with their corrections, enter the knowledge base.

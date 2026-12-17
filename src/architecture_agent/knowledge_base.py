@@ -76,6 +76,10 @@ class KnowledgeBackend(Protocol):
         """Every style card and viewtype card, in the order of their ids; none if none was loaded."""
         ...
 
+    def questions(self, chapter: str) -> list[Item]:
+        """The chapter's discussion questions, in the order the chapter numbers them; none if none was loaded."""
+        ...
+
     # Study sessions (episodic memory) are kept beside the knowledge base, not
     # in it: `load` replaces the knowledge base and leaves the sessions as they are.
 

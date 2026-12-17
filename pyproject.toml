@@ -19,6 +19,7 @@ ask = "architecture_agent.ask:main"
 sessions = "architecture_agent.sessions:main"
 evaluate = "architecture_agent.evaluate:main"
 load = "architecture_agent.load:main"
+quiz = "architecture_agent.quiz:main"
 
 [build-system]
 requires = ["uv_build>=0.9.17,<0.10.0"]

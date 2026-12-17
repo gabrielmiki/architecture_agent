@@ -88,6 +88,14 @@ class SqliteBackend:
             ).fetchall()
         return [json.loads(body) for (body,) in rows]
 
+    def questions(self, chapter: str) -> list[Item]:
+        with closing(self.connect()) as db:
+            rows = db.execute(
+                "SELECT body FROM items WHERE kind = 'questions' AND id LIKE ?",
+                (f"question:{chapter}:%",),
+            ).fetchall()
+        return sorted((json.loads(body) for (body,) in rows), key=lambda q: q["number"])
+
     def search(self, question: str, k: int) -> list[Hit]:
         [vector] = self.embedder.embed([question])
         with closing(self.connect()) as db:

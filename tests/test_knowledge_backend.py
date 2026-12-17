@@ -305,3 +305,22 @@ def test_a_knowledge_base_without_cards_has_none(backend):
     backend.load({"notes": NOTES["notes"]})
 
     assert backend.cards() == []
+
+
+# --- A chapter's discussion questions -----------------------------------------
+
+
+def test_a_chapters_questions_come_in_the_order_the_chapter_numbers_them(backend):
+    question = lambda chapter, number: {
+        "id": f"question:{chapter}:{number}", "number": number, "text": f"Q{number} of {chapter}"
+    }
+    backend.load({**KNOWLEDGE, "questions": [question("ch09", 10), question("ch09", 2), question("ch1", 1)]})
+
+    assert [q["number"] for q in backend.questions("ch09")] == [2, 10]
+    assert backend.questions("ch1") == [question("ch1", 1)]
+
+
+def test_a_chapter_with_no_questions_gives_none(backend):
+    backend.load(KNOWLEDGE)
+
+    assert backend.questions("ch42") == []

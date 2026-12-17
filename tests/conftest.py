@@ -373,7 +373,7 @@ def command_runner(workspace, name: str, **extra_env: str):
     stand-in, so a test can never download the real model's weights.
     """
 
-    def run(*args: str) -> subprocess.CompletedProcess:
+    def run(*args: str, stdin: str | None = None) -> subprocess.CompletedProcess:
         env = {
             **without_credentials(os.environ),
             "ARCH_AGENT_SOURCES": str(workspace["sources"]),
@@ -387,7 +387,7 @@ def command_runner(workspace, name: str, **extra_env: str):
         }
         command = Path(sys.executable).parent / name
         return subprocess.run(
-            [str(command), *args], env=env, capture_output=True, text=True
+            [str(command), *args], env=env, capture_output=True, text=True, input=stdin
         )
 
     return run
